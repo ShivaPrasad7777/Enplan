@@ -1,0 +1,206 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.0.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
+    id "org.sonarqube" version "6.0.1.5171"
+    id 'com.google.protobuf' version '0.9.4'
+}
+
+// Set duplicatesStrategy for all tasks extending Copy
+tasks.withType(Copy) {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+group = 'com.settings-and-configuration'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// Include generated sources in the source sets
+sourceSets {
+    main {
+        proto {
+            srcDir 'src/main/proto'
+        }
+    }
+}
+
+repositories {
+    // Maven Central - primary repository for all dependencies
+    mavenCentral()
+    // Spring repositories - only for Spring framework dependencies
+    // Using exclusiveContent to prevent Gradle from checking these for non-Spring dependencies
+    maven { 
+        url = "https://repo.spring.io/release"
+        content {
+            includeGroup "org.springframework"
+            includeGroup "org.springframework.boot"
+            includeGroup "org.springframework.cloud"
+            includeGroup "org.springframework.security"
+            includeGroup "org.springframework.data"
+            includeGroup "org.springframework.graphql"
+            includeGroup "org.springdoc"
+        }
+    }
+    maven { 
+        url = "https://repo.spring.io/milestone"
+        content {
+            includeGroup "org.springframework"
+            includeGroup "org.springframework.boot"
+            includeGroup "org.springframework.cloud"
+            includeGroup "org.springframework.security"
+            includeGroup "org.springframework.data"
+            includeGroup "org.springframework.graphql"
+            includeGroup "org.springdoc"
+        }
+    }
+}
+
+ext {
+    springCloudVersion = '2022.0.1'
+}
+
+dependencies {
+    // Spring Boot starters
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation project(':commons')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-logging'
+    implementation 'org.springframework.boot:spring-boot-starter-graphql'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    // Spring Cloud
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+
+    // Database
+    implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // Lombok - must be in this order for proper annotation processing
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+    // JWT and OAuth2 dependencies
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+    // Google OAuth2 client
+    implementation 'com.google.api-client:google-api-client:2.2.0'
+    implementation 'com.google.oauth-client:google-oauth-client-jetty:1.34.1'
+
+    // Microsoft Azure AD dependencies
+    implementation 'com.azure.spring:spring-cloud-azure-starter-active-directory:5.5.0'
+    implementation 'com.microsoft.azure:msal4j:1.13.10'
+
+    // SAML 2.0 dependencies (OpenSAML 3.x - compatible with Spring Boot 3.x and Java 21)
+    implementation 'org.opensaml:opensaml-core:3.4.6'
+    implementation 'org.opensaml:opensaml-saml-api:3.4.6'
+    implementation 'org.opensaml:opensaml-saml-impl:3.4.6'
+    implementation 'org.opensaml:opensaml-xmlsec-api:3.4.6'
+    implementation 'org.opensaml:opensaml-xmlsec-impl:3.4.6'
+    implementation 'org.opensaml:opensaml-security-api:3.4.6'
+    implementation 'org.opensaml:opensaml-security-impl:3.4.6'
+    // Joda Time is required by OpenSAML 3.x for DateTime handling
+    implementation 'joda-time:joda-time:2.12.5'
+
+    // GraphQL dependencies
+    implementation 'com.graphql-java:graphql-java-extended-scalars:20.0'
+    implementation 'org.hibernate.validator:hibernate-validator:8.0.1.Final'
+
+    // gRPC dependencies
+    implementation 'io.grpc:grpc-netty-shaded:1.58.0'
+    implementation 'io.grpc:grpc-protobuf:1.58.0'
+    implementation 'io.grpc:grpc-stub:1.58.0'
+    implementation 'io.grpc:grpc-inprocess:1.58.0'
+    implementation 'net.devh:grpc-server-spring-boot-starter:2.14.0.RELEASE'
+    implementation 'net.devh:grpc-client-spring-boot-starter:2.14.0.RELEASE'
+    implementation 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+
+    // Swagger UI / OpenAPI dependencies
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+    implementation 'org.springdoc:springdoc-openapi-starter-common:2.2.0'
+
+    // Twilio SMS Gateway
+    implementation 'com.twilio.sdk:twilio:9.14.0'
+    
+    // Vonage (Nexmo) SMS Gateway
+    // Using version 7.8.0 which is stable and available on Maven Central
+    implementation 'com.vonage:client:7.8.0'
+
+    // Apache Commons Codec for Base32
+    implementation 'commons-codec:commons-codec:1.16.0'
+
+    // TOTP support for Authenticator Apps
+    // Use java-otp (com.eatthepath) which implements RFC 6238 (SHA1, 6 digits, 30s)
+    implementation 'com.eatthepath:java-otp:0.4.0'
+    
+    // QR Code generation for TOTP
+    implementation 'com.google.zxing:core:3.5.2'
+    implementation 'com.google.zxing:javase:3.5.2'
+
+
+    // Development and Test dependencies
+    runtimeOnly 'org.springframework.boot:spring-boot-devtools'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.graphql:spring-graphql-test'
+    testImplementation 'io.grpc:grpc-testing:1.58.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'com.h2database:h2'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+jacoco {
+    toolVersion = "0.8.10" // or latest stable
+}
+
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+// Protobuf configuration for gRPC
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.23.0'
+    }
+    plugins {
+        grpc {
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.58.0'
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {}
+        }
+    }
+}

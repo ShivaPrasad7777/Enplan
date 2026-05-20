@@ -1,0 +1,23 @@
+{
+  "tableName": "two_factor_auth_sms_details",
+  "columnSchema": [
+    {"columnName": "config_id",
+      "aliasName": "configId",
+      "dataType": "INTEGER",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 1},
+    {"columnName": "sms_gateway",
+      "aliasName": "smsGateway",
+      "dataType": "VARCHAR",
+      "columnSize": 50,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2}
+  ]
+}

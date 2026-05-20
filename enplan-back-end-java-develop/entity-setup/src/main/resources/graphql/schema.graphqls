@@ -1,0 +1,18 @@
+type Query {
+    """
+    Simple health check query
+    """
+    hello: String
+    
+    """
+    Get a greeting with your name
+    """
+    greeting(name: String): String
+}
+
+type Mutation {
+    """
+    Simple echo mutation that returns the input message
+    """
+    echo(message: String): String
+}

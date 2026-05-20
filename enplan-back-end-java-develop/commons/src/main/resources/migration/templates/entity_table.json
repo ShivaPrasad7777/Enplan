@@ -1,0 +1,258 @@
+{
+  "tableName": "entity",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "legalBusinessName",
+      "aliasName": "legalBusinessName",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "displayName",
+      "aliasName": "displayName",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "entityType",
+      "aliasName": "entityType",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "assignedEntity",
+      "aliasName": "assignedEntity",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "addressLine1",
+      "aliasName": "addressLine1",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "addressLine2",
+      "aliasName": "addressLine2",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    },
+    {
+      "columnName": "country",
+      "aliasName": "country",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 8
+    },
+    {
+      "columnName": "state",
+      "aliasName": "state",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 9
+    },
+    {
+      "columnName": "city",
+      "aliasName": "city",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 10
+    },
+    {
+      "columnName": "pinZipCode",
+      "aliasName": "pinZipCode",
+      "dataType": "VARCHAR",
+      "columnSize": 20,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 11
+    },
+    {
+      "columnName": "setAsDefault",
+      "aliasName": "setAsDefault",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 12
+    },
+    {
+      "columnName": "countries",
+      "aliasName": "countries",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 13
+    },
+    {
+      "columnName": "currencies",
+      "aliasName": "currencies",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 14
+    },
+    {
+      "columnName": "isDeleted",
+      "aliasName": "isDeleted",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 15
+    },
+    {
+      "columnName": "createdAt",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 16
+    },
+    {
+      "columnName": "lastUpdatedAt",
+      "aliasName": "lastUpdatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 17
+    },
+    {
+      "columnName": "isConfigured",
+      "aliasName": "isConfigured",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 18
+    },
+    {
+      "columnName": "isEnabled",
+      "aliasName": "isEnabled",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 19
+    },
+    {
+      "columnName": "softDeleted",
+      "aliasName": "softDeleted",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 20
+    },
+    {
+      "columnName": "progressPercentage",
+      "aliasName": "progressPercentage",
+      "dataType": "VARCHAR",
+      "columnSize": 20,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 21
+    },
+    {
+      "columnName": "logo",
+      "aliasName": "logo",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 22
+    },
+    {
+      "columnName": "modules",
+      "aliasName": "modules",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 23
+    }
+  ]
+}

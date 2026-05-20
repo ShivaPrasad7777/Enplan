@@ -1,0 +1,10 @@
+{
+  "tableName": "sms_gateway",
+  "csvData": [
+    "_ops|gateway_id|name",
+    "n||'Twilio'",
+    "n||'Nexmo'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "gateway_id"
+}

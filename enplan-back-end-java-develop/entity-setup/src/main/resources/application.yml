@@ -1,0 +1,90 @@
+server:
+  port: 8888
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:false}
+
+spring:
+  application:
+    name: entity-setup
+  profiles:
+    active: local  # Default profile
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/EnPlan  # Local default
+    username: postgres
+    password: admin
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  graphql:
+    graphiql:
+      enabled: true
+    schema:
+      printer:
+        enabled: true
+    cors:
+      allowed-origins: "*"
+      allowed-methods: "GET,POST"
+    path: /graphql
+  
+  cloud:
+    discovery:
+      enabled: true
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/  # Local (HTTP) for local runs
+  instance:
+    prefer-ip-address: true
+
+# Logging Configuration
+logging:
+  level:
+    com.iqg.enplan.entitysetup: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# gRPC Configuration
+grpc:
+  server:
+    port: 9090
+    in-process-name: greeter-service
+  client:
+    greeter-service:
+      address: in-process:greeter-service
+      enable-keep-alive: true
+      negotiation-type: plaintext
+
+# Swagger UI / OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
+    syntax-highlight:
+      activated: true
+
+# Migration API Configuration
+app:
+  migration:
+    api:
+      create-table-url: http://localhost:50005/api/v1/data/Data/CreateTable
+      save-data-url: http://localhost:50005/api/v1/data/Data/SaveData

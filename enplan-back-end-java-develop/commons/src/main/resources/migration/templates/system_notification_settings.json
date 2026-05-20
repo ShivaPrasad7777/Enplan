@@ -1,0 +1,93 @@
+{
+  "tableName": "system_notification_settings",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "BIGSERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "frequency_option",
+      "aliasName": "frequencyOption",
+      "dataType": "VARCHAR",
+      "columnSize": 20,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "enable_push_notification",
+      "aliasName": "enablePushNotification",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "time_of_delivery",
+      "aliasName": "timeOfDelivery",
+      "dataType": "VARCHAR",
+      "columnSize": 20,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "days_of_delivery",
+      "aliasName": "daysOfDelivery",
+      "dataType": "JSONB",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "updated_at",
+      "aliasName": "updatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    },
+      {
+      "columnName": "is_active",
+      "aliasName": "isActive",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 8
+    }
+  ]
+}

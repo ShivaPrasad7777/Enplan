@@ -1,0 +1,1 @@
+SELECT parent_view_name, child_view_name FROM view_relationship

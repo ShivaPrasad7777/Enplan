@@ -1,0 +1,49 @@
+{
+  "tableName": "authentication_configuration",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "AuthenticationType",
+      "aliasName": "authenticationType",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "Description",
+      "aliasName": "description",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "isConfigure",
+      "aliasName": "isConfigure",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    }
+  ]
+}

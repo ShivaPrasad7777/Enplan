@@ -1,0 +1,36 @@
+spring:
+  config:
+    activate:
+      on-profile: 'prod'
+
+server:
+  port: 8083
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:true}
+    key-store: ${SERVER_SSL_KEY_STORE:file:C:/nginx/ssl/keystore.p12}
+    key-store-password: ${SERVER_SSL_KEY_STORE_PASSWORD:}
+    key-store-type: ${SERVER_SSL_KEY_STORE_TYPE:PKCS12}
+    key-alias: ${SERVER_SSL_KEY_ALIAS:enplan}
+
+  datasource:
+    url: jdbc:postgresql://172.16.20.118:5432/EnPlan
+    username: postgres
+    password: admin
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  
+  cloud:
+    discovery:
+      enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: https://172.16.20.118:8761/eureka/
+  instance:
+    prefer-ip-address: true

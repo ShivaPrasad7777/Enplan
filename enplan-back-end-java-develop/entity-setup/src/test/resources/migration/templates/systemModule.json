@@ -1,0 +1,24 @@
+{
+  "moduleName": "system",
+  "entities": [
+    {
+      "name": "user",
+      "fields": [
+        {
+          "name": "id",
+          "type": "LONG",
+          "primaryKey": true
+        },
+        {
+          "name": "username",
+          "type": "STRING",
+          "unique": true
+        },
+        {
+          "name": "email",
+          "type": "STRING"
+        }
+      ]
+    }
+  ]
+}

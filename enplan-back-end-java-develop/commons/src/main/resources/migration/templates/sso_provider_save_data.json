@@ -1,0 +1,10 @@
+{
+  "tableName": "sso_provider",
+  "csvData": [
+    "_ops|provider_id|name|description|is_active|is_enable|created_at|updated_at",
+    "n||'Microsoft'|'Users can sign in securely by clicking Microsoft (Single Sign-On). Authentication is handled through Microsoft, allowing users to access the application using their Microsoft account without entering separate credentials.'|false|false|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'Google'|'Users can sign in securely by clicking Google (Single Sign-On). Authentication is handled by Google, allowing users to access the application using their Google account without entering separate credentials.'|false|false|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "provider_id"
+}

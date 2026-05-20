@@ -1,0 +1,49 @@
+{
+  "tableName": "settings_time_format",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "BIGSERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "time_format",
+      "aliasName": "timeFormat",
+      "dataType": "VARCHAR",
+      "columnSize": 50,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "updated_at",
+      "aliasName": "updatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    }
+  ]
+}

@@ -1,0 +1,997 @@
+pipeline {
+    agent { label 'enplan' }
+
+    parameters {
+        choice(name: 'MANUAL_ACTION', choices: ['Deploy', 'Restore'], description: 'Select action')
+        choice(name: 'SERVICE_TO_RESTORE', choices: ['all', 'eurekaServer', 'commons', 'admin', 'home', 'authentication', 'gateway', 'entity-setup', 'userManagement', 'settings-and-configuration'], description: 'Select service to restore (only applicable for Restore action)')
+    }
+
+    tools {
+        jdk 'java-21'
+    }
+
+    environment {
+        EUREKA_SERVICE = 'eurekaServer'
+        COMMONS_SERVICE = 'commons'
+        ADMIN_SERVICE = 'admin'
+        HOME_SERVICE = 'home'
+        AUTHENTICATION = 'authentication'
+        GATEWAY = 'gateway'
+        ENTITY_SETUP_SERVICE = 'entity-setup'
+        USERMANAGEMENT_SERVICE = 'userManagement'
+        SETTINGS_CONFIGURATION_SERVICE = 'settings-and-configuration'
+        ENPLAN_BACKEND_REPO = "gitlab.iqgateway.com/enplan/enplan-back-end-java.git"
+        ENPLAN_BACKEND_BRANCH = "develop"
+        WINDOWS_SERVER = "172.16.20.170"
+        WINDOWS_SHARE_PATH = "//${WINDOWS_SERVER}/enplan-artifacts/"
+        BACKUP_DIR = "//${WINDOWS_SERVER}/enplan-artifacts/"
+        GITLAB_API_URL = 'http://gitlab.iqgateway.com/api/v4'
+        GITLAB_PROJECT_ID = "enplan%2Fenplan-back-end-java"
+        ARTIFACT_STORAGE_DIR = "/home/enplanrunner/enplan_artifacts"
+        PROD_ARTIFACT_STORAGE_DIR = "/home/enplanrunner/enplan_artifacts_for_prod"        
+        RELEASE_NOTES_DIR = "/home/enplanrunner/release_notes/backend"
+        RELEASE_NOTES_CURRENT_NUMBER_FILE = "/home/enplanrunner/release_notes/backend/CURRENT_RELEASE_NUMBER"
+        RELEASE_NOTES_CURRENT_VIEW_FILE = "/home/enplanrunner/release_notes/backend/CURRENT_RELEASE.md"
+        RELEASE_NOTES_WORKSPACE_DIR = "release-notes"
+
+    }
+
+    options {
+        gitLabConnection('Enplan_Git')
+    }
+
+
+    stages {
+
+
+        stage('Extract MR Info') {
+            steps {
+                script {
+                    try {
+                        // Get MR details from environment variables
+                        def mrIid = env.gitlabMergeRequestIid
+
+                        if (!mrIid) {
+                            echo "Not triggered by GitLab merge request. Skipping MR analysis."
+                            return
+                        }
+
+                        echo "Merge Request IID: ${mrIid}"
+
+                        def projectId = env.GITLAB_PROJECT_ID
+                        echo "Using project ID: ${projectId}"
+
+                        withCredentials([string(credentialsId: 'Enplan-SecretToken', variable: 'API_TOKEN')]) {
+                            def response = sh(
+                                script: """
+                                    curl --silent --header "PRIVATE-TOKEN: ${API_TOKEN}" \
+                                    "${env.GITLAB_API_URL}/projects/${projectId}/merge_requests/${mrIid}/changes"
+                                """,
+                                returnStdout: true
+                            )
+
+                            def json = readJSON text: response                           
+                            env.MR_IID = mrIid
+                            env.MR_TITLE = json.title ?: ''
+
+                            if (json.error) {
+                                echo "GitLab API Error: ${json.error_description ?: json.error}"
+                                return
+                            }
+
+                            lock(resource: 'backend-release-notes') {
+  sh """
+    set -e
+
+    mkdir -p "${RELEASE_NOTES_DIR}"
+
+    if [ ! -f "${RELEASE_NOTES_CURRENT_NUMBER_FILE}" ]; then
+      echo "1" > "${RELEASE_NOTES_CURRENT_NUMBER_FILE}"
+    fi
+
+    RELEASE_NO=\$(cat "${RELEASE_NOTES_CURRENT_NUMBER_FILE}" | tr -d '[:space:]')
+    RELEASE_FILE="${RELEASE_NOTES_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").md"
+    RELEASE_INDEX_FILE="${RELEASE_NOTES_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").mrs"
+
+    if [ ! -f "\$RELEASE_FILE" ]; then
+      cat > "\$RELEASE_FILE" <<EOF
+# Release \$(printf '%03d' "\$RELEASE_NO")
+Status: Open
+
+## Merge Requests
+EOF
+    fi
+
+    touch "\$RELEASE_INDEX_FILE"
+
+    if ! grep -Fxq "${MR_IID}" "\$RELEASE_INDEX_FILE"; then
+      printf '%s\\n' "${MR_IID}" >> "\$RELEASE_INDEX_FILE"
+      printf '%s\\n' "- MR !${MR_IID} - ${MR_TITLE}" >> "\$RELEASE_FILE"
+    fi
+
+    cp "\$RELEASE_FILE" "${RELEASE_NOTES_CURRENT_VIEW_FILE}" 
+mkdir -p "${RELEASE_NOTES_WORKSPACE_DIR}"
+cp "\$RELEASE_FILE" "${RELEASE_NOTES_WORKSPACE_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").md"
+cp "${RELEASE_NOTES_CURRENT_VIEW_FILE}" "${RELEASE_NOTES_WORKSPACE_DIR}/CURRENT_RELEASE.md"
+
+  """
+}
+
+
+                            def changedPaths = json.changes.collect { it.new_path }
+
+                            def serviceMap = [
+                                'eurekaServer': 'eurekaServer',
+                                'commons': 'commons',
+                                'admin': 'admin',
+                                'home': 'home',
+                                'authentication': 'authentication',
+                                'gateway': 'gateway',
+                                'entity-setup': 'entity-setup',
+                                'userManagement': 'userManagement',
+                                'settings-and-configuration': 'settings-and-configuration'
+                            ]
+
+                            def services = [] as List // Ensure services is a Groovy list
+                            for (path in changedPaths) {
+                                for (svc in serviceMap.keySet()) {
+                                    if (path.contains("/${svc}/") || path.startsWith("${svc}/")) {
+                                        services << svc
+                                        break
+                                    }
+                                }
+                            }
+
+                            services = services.unique()
+
+                            if (services.isEmpty()) {
+                                echo "No services detected in changed files. Will run normal pipeline."
+                                return
+                            }
+
+                            echo "Services affected by MR: ${services}"
+                            env.AFFECTED_SERVICES = services.join(',')
+                        }
+                    } catch (Exception e) {
+                        echo "Error in MR processing: ${e.message}"
+                        echo "Stack trace: ${e.getStackTrace().join('\n')}"
+                        env.AFFECTED_SERVICES = '' // Clear variable on error
+                    }
+                }
+            }
+        }
+
+        stage('Prepare Storage') {
+            steps {
+                script {
+                    echo "Build triggered with parameters:"
+                    echo "MANUAL_ACTION: ${params.MANUAL_ACTION}"
+
+                    // Ensure storage directory exists with proper permissions
+                    sh """
+                        
+                    mkdir -p ${ARTIFACT_STORAGE_DIR}
+                    mkdir -p ${PROD_ARTIFACT_STORAGE_DIR}
+
+                    chmod 777 ${ARTIFACT_STORAGE_DIR}
+                    chmod 777 ${PROD_ARTIFACT_STORAGE_DIR}
+
+                    chown enplanrunner:enplanrunner ${ARTIFACT_STORAGE_DIR}
+                    chown enplanrunner:enplanrunner ${PROD_ARTIFACT_STORAGE_DIR}
+
+                    ls -ld ${ARTIFACT_STORAGE_DIR}
+                    ls -ld ${PROD_ARTIFACT_STORAGE_DIR}
+
+                        echo "Storage directory: ${ARTIFACT_STORAGE_DIR}"
+                        ls -la ${ARTIFACT_STORAGE_DIR}
+                    """
+                }
+            }
+        }
+
+        stage('Checkout Code') {
+            when {
+                expression { params.MANUAL_ACTION == 'Deploy' }
+            }
+            steps {
+                cleanWs()
+                script {
+                    echo "Cloning backend repository..."
+                    withCredentials([usernamePassword(credentialsId: 'Clone_From_EnPlan_Repository', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                        sh '''
+                            git clone --branch ${ENPLAN_BACKEND_BRANCH} http://${USERNAME}:${PASSWORD}@${ENPLAN_BACKEND_REPO} ${WORKSPACE}/ENPLAN-Backend
+                            echo "Contents of ENPLAN-Backend after checkout:"
+                            ls -la ${WORKSPACE}/ENPLAN-Backend
+                        '''
+                    }
+                }
+            }
+        }
+
+      
+
+stage('Build Services') {
+  when {
+    expression { params.MANUAL_ACTION == 'Deploy' }
+  }
+  steps {
+    script {
+      def serviceMap = [
+        'eurekaServer': 'eurekaServer',
+        'commons': 'commons',
+        'admin': 'admin',
+        'home': 'home',
+        'authentication': 'authentication',
+        'gateway': 'gateway',
+        'entity-setup': 'entity-setup',
+        'userManagement': 'userManagement',
+        'settings-and-configuration': 'settings-and-configuration'
+      ]
+      def services = []
+
+      // Determine which services to build
+      if (env.AFFECTED_SERVICES && !env.AFFECTED_SERVICES.isEmpty()) {
+        services = env.AFFECTED_SERVICES.split(',')
+      } else if (params.SERVICES_TO_DEPLOY?.trim()) {
+        def selected = params.SERVICES_TO_DEPLOY.split(',').collect { it.trim() }
+  services = selected.contains('all') ? serviceMap.keySet()                        // <<< ALL handled here
+                                            : selected.findAll { serviceMap.containsKey(it) }
+      } else {
+        // No MR + no checkbox selection → default to all (keeps old behavior)
+  services = serviceMap.keySet()                                                   // <<< default to all
+      }
+      services = (services as List).unique()
+
+
+
+      // Ensure both artifact directories exist
+      sh """
+        mkdir -p ${ARTIFACT_STORAGE_DIR}
+        chmod 777 ${ARTIFACT_STORAGE_DIR}
+        mkdir -p ${PROD_ARTIFACT_STORAGE_DIR}
+        chmod 777 ${PROD_ARTIFACT_STORAGE_DIR}
+      """
+
+      dir("ENPLAN-Backend") {
+        sh 'chmod +x gradlew'
+        for (svc in services) {
+          def svcDir = serviceMap[svc]
+          echo "Building service: ${svc} for both QA (116) and PROD (118)"
+
+          // Build for QA environment (116) with application-test.yml
+          echo "Building ${svc} for QA environment (116) with test profile"
+          
+sh """
+./gradlew :${svcDir}:clean :${svcDir}:build -x test -Dspring.profiles.active=test || {
+  echo "QA build failed for ${svc}"
+  exit 1
+}
+"""
+
+
+          
+
+// QA JAR (boot jar; ignore -plain.jar) → capture ABSOLUTE path
+def qaJarPath_ws = sh(
+  script: """ls ${svcDir}/build/libs/*.jar 2>/dev/null | grep -v -- '-plain.jar\$' | head -n1""",
+  returnStdout: true
+).trim()
+if (!qaJarPath_ws) {
+  error "No QA boot jar produced for ${svc} in ${svcDir}/build/libs"
+}
+env."${svc}_QA_WORKSPACE_JAR" = "${env.WORKSPACE}/ENPLAN-Backend/${qaJarPath_ws}"
+
+
+// Build for DEV environment (170) with application-dev.yml
+echo "Building ${svc} for DEV environment (170) with dev profile"
+sh """
+  ./gradlew :${svcDir}:clean :${svcDir}:build -x test -Dspring.profiles.active=dev || {
+    echo "DEV build failed for ${svc}"
+    exit 1
+  }
+"""
+
+
+
+
+// DEV JAR (boot jar; ignore -plain.jar) → capture ABSOLUTE path
+def devJarPath_ws = sh(
+  script: """ls ${svcDir}/build/libs/*.jar 2>/dev/null | grep -v -- '-plain.jar\$' | head -n1""",
+  returnStdout: true
+).trim()
+
+if (!devJarPath_ws) {
+  error "No DEV boot jar produced for ${svc} in ${svcDir}/build/libs"
+}
+env."${svc}_DEV_WORKSPACE_JAR" = "${env.WORKSPACE}/ENPLAN-Backend/${devJarPath_ws}"
+
+
+// Build for PROD environment (118) with application-prod.yml
+echo "Building ${svc} for PROD environment (118) with prod profile"
+sh """
+  ./gradlew :${svcDir}:clean :${svcDir}:build -x test -Dspring.profiles.active=prod || {
+    echo "PROD build failed for ${svc}"
+    exit 1
+  }
+"""
+
+// PROD JAR (boot jar; ignore -plain.jar) → capture ABSOLUTE path
+def prodJarPath_ws = sh(
+  script: """ls ${svcDir}/build/libs/*.jar 2>/dev/null | grep -v -- '-plain.jar\$' | head -n1""",
+  returnStdout: true
+).trim()
+if (!prodJarPath_ws) {
+  error "No PROD boot jar produced for ${svc} in ${svcDir}/build/libs"
+}
+env."${svc}_PROD_WORKSPACE_JAR" = "${env.WORKSPACE}/ENPLAN-Backend/${prodJarPath_ws}"
+
+
+        }
+      }
+
+      // Display build summary
+      echo "=== BUILD SUMMARY ==="
+      echo "QA Artifacts (for server 116) stored in: ${ARTIFACT_STORAGE_DIR}"
+      echo "PROD Artifacts (for server 118) stored in: ${PROD_ARTIFACT_STORAGE_DIR}"
+      // List artifacts in both directories
+      sh """
+        echo "QA Artifacts:"
+        ls -la ${ARTIFACT_STORAGE_DIR}/*.jar 2>/dev/null || echo "No QA artifacts found"
+        echo "PROD Artifacts:"
+        ls -la ${PROD_ARTIFACT_STORAGE_DIR}/*.jar 2>/dev/null || echo "No PROD artifacts found"
+      """
+    }
+  }
+}
+
+
+
+      
+        stage('Unit Tests') {
+        steps {
+            script {
+            // Run tests for all services; --continue ensures the pipeline never fails here
+            def services = [
+            "eurekaServer", "commons", "admin", "home",
+            "authentication", "gateway", "entity-setup",
+            "userManagement", "settings-and-configuration"
+            ]
+
+            dir("ENPLAN-Backend") {
+            sh 'chmod +x gradlew'
+            for (svc in services) {
+            echo "Running unit tests for ${svc}"
+            // Run tests AND generate Jacoco coverage; do not fail build
+            sh(script: "./gradlew :${svc}:test :${svc}:jacocoTestReport --continue", returnStatus: true)
+                }
+            }
+        }
+
+        // Make sure the whole build stays green unless a hard failure occurs later
+        script { currentBuild.result = 'SUCCESS' }
+    }
+}
+
+
+
+       
+stage('Code Quality (Sonar + QG)') {
+    when {
+        expression { params.MANUAL_ACTION == 'Deploy' }
+    }
+    steps {
+        lock(resource: 'sonar-enplan-backend') {
+
+            script {
+                def serviceMap = [
+                    'eurekaServer'  : 'eurekaServer',
+                    'commons'       : 'commons',
+                    'admin'         : 'admin',
+                    'home'          : 'home',
+                    'authentication': 'authentication',
+                    'gateway'       : 'gateway',
+                    'entity-setup'  : 'entity-setup',
+                    'userManagement': 'userManagement',
+                    'settings-and-configuration': 'settings-and-configuration'
+                ]
+
+                def services = []
+                def sourcesPaths = []
+                def binariesPaths = []
+                def testPaths = []
+                def coveragePaths = []
+
+                    // Determine which services to analyze
+                    
+
+                if (env.AFFECTED_SERVICES && !env.AFFECTED_SERVICES.isEmpty()) {
+                    services = env.AFFECTED_SERVICES.split(',')
+                } else if (params.SERVICES_TO_DEPLOY?.trim()) {
+                    def selected = params.SERVICES_TO_DEPLOY.split(',').collect { it.trim() }
+  services = selected.contains('all') ? serviceMap.keySet()                        // <<< ALL handled here
+                                                        : selected.findAll { serviceMap.containsKey(it) }
+                } else {
+  // No MR + no checkbox selection → default to all (keeps old behavior)
+  services = serviceMap.keySet()                                                   // <<< default to all
+                }
+                services = (services as List).unique()
+
+
+
+                    // Prepare paths for selected services
+                for (svc in services) {
+                    sourcesPaths.add("ENPLAN-Backend/${svc}/src/main/java")
+                    binariesPaths.add("ENPLAN-Backend/${svc}/build/classes/java/main")
+                    testPaths.add("ENPLAN-Backend/${svc}/build/test-results/test")
+                    coveragePaths.add("ENPLAN-Backend/${svc}/build/reports/jacoco/test/jacocoTestReport.xml")
+                }
+
+                def sourcesParam = sourcesPaths.join(',')
+                def binariesParam = binariesPaths.join(',')
+                def testParam = testPaths.join(',')
+                def coverageParam = coveragePaths.join(',')
+
+                withCredentials([string(credentialsId: 'SonarAdmin', variable: 'SONAR_TOKEN')]) {
+                    withSonarQubeEnv('SonarQube') {
+                        withEnv(["PATH=/opt/sonar-scanner/bin:$PATH"]) {
+                            sh 'which sonar-scanner || echo "SonarScanner not found"'
+                            sh """
+                                sonar-scanner \\
+                                    -Dsonar.projectKey=EnPlan-Backend-Java \\
+                                    -Dsonar.sources=${sourcesParam} \\
+                                    -Dsonar.java.binaries=${binariesParam} \\
+                                    -Dsonar.junit.reportPaths=${testParam} \\
+                                    -Dsonar.coverage.jacoco.xmlReportPaths=${coverageParam} \\
+                                    -Dsonar.coverage.exclusions="**/SaveDataRequest.java,**/AuthRequestForCommon.java,**/AdminApplication.java,**/EurekaServerApplication.java,**/CreateViewRequest.java,**/Query.java,**/AuthenticationApplication.java,**/CommonsApplication.java,**/GatewayApplication.java,**/HomeApplication.java,**/PageLock.java,**/src/main/java/db/migration/**,**/EntityHierarchyDto.java",**/CommonsController.java,**/HealthController.java,**/SqlFileLoadingException.java,**/SwaggerConfig.java,**/AdminController.java,**/AuthenticationController.java,**/UserManagementApplication.java,**/GatewayController.java,**/HomeController.java,**/BaseSqlService.java,**/EntitySetupApplication.java,**/SettingsConfigurationApplication.java,**/Main.java,**/ColumnMeta.java,**/CreatePackageRequest.java,**/CreatePackageResponse.java,**/DatabaseOperationException.java,**/ErrorResponse.java,**/QueryColumn.java,**/ViewNotFoundException.java,**/PackageDetailsResponse.java\\
+                                    -Dsonar.exclusions="**/src/test/**,**/*Test.java,**/*Tests.java,**/src/main/java/db/migration/**,**/PageLock.java,**/SaveDataRequest.java" \\
+                                    -Dsonar.host.url=http://172.16.20.73:9000 \\
+                                    -Dsonar.login=${SONAR_TOKEN}
+                            """
+                        }
+                    }
+                }
+            }
+           
+            sleep(time: 30, unit: 'SECONDS')
+            script {
+
+// --- Webhook-independent Quality Gate check (same pattern as frontend) ---
+// 1) Locate the latest report-task.txt produced by sonar-scanner
+                def rtPath = sh(
+                  script: "find . -type f -path '*/.scannerwork/report-task.txt' | sort | tail -n1",
+                  returnStdout: true
+                ).trim()
+
+                if (!rtPath) {
+                  error "Sonar: report-task.txt not found. Was sonar-scanner executed successfully?"
+                }
+
+// 2) Extract CE task URL and server URL from the scanner report
+                def ceTaskUrl = sh(script: "grep '^ceTaskUrl=' '${rtPath}' | cut -d'=' -f2-", returnStdout: true).trim()
+                def serverUrl = sh(script: "grep '^serverUrl=' '${rtPath}' | cut -d'=' -f2-", returnStdout: true).trim()
+
+                if (!ceTaskUrl || !serverUrl) {
+                  error "Sonar: ceTaskUrl/serverUrl missing in ${rtPath}"
+                }
+
+                withCredentials([string(credentialsId: 'SonarAdmin', variable: 'SONAR_TOKEN')]) {
+                  echo "Sonar: polling CE task: ${ceTaskUrl}"
+
+  // 3) Poll the Compute Engine task until it finishes (SUCCESS/FAILED/CANCELED)
+                  def analysisId = ""
+                  waitUntil(initialRecurrencePeriod: 5000, quiet: true) {
+                    def ceJson = sh(script: "curl -s -u ${SONAR_TOKEN}: '${ceTaskUrl}'", returnStdout: true).trim()
+                    if (!ceJson) { echo "Sonar: empty CE response, retrying..."; return false }
+                    def parsed = readJSON text: ceJson
+                    def status = parsed?.task?.status ?: ""
+                    analysisId = parsed?.task?.analysisId ?: ""
+                    echo "Sonar CE status=${status}${analysisId ? " (analysisId="+analysisId+")" : ""}"
+                    if (status in ["FAILED","CANCELED"]) {
+                      error "Sonar: background task ${status}. Check Sonar logs in SonarQube."
+                    }
+                    return status == "SUCCESS"
+                  }
+
+                  if (!analysisId) {
+                    error "Sonar: CE finished without analysisId. Cannot fetch Quality Gate."
+                  }
+
+  // 4) Fetch the Quality Gate result for this completed analysis
+                  def qgJson = sh(
+                    script: "curl -s -u ${SONAR_TOKEN}: '${serverUrl}/api/qualitygates/project_status?analysisId=${analysisId}'",
+                    returnStdout: true
+                  ).trim()
+
+                  if (!qgJson) {
+                    error "Sonar: empty response from project_status API."
+                  }
+
+                  def qg = readJSON text: qgJson
+                  def qgStatus = qg?.projectStatus?.status ?: "UNKNOWN"
+                  echo "Sonar Quality Gate: ${qgStatus}"
+
+                  if (qgStatus != "OK") {
+                    (qg?.projectStatus?.conditions ?: []).each { c ->
+                      echo "QG Condition: ${c.metricKey} -> ${c.status} (actual=${c.actualValue}${c.errorThreshold ? ", threshold="+c.errorThreshold : ""})"
+                    }
+                    error "Quality Gate failed (${qgStatus})."
+                  }
+
+                  echo "Quality Gate passed. Proceeding with deployment."
+                }
+            }
+
+        }
+    }
+}
+
+        stage('Restore Backup') {
+            when { expression { params.MANUAL_ACTION == 'Restore' } }
+            steps {
+                script {
+                    
+def allServices = [
+  env.EUREKA_SERVICE, env.COMMONS_SERVICE, env.ADMIN_SERVICE, env.HOME_SERVICE,
+  env.AUTHENTICATION, env.GATEWAY, env.ENTITY_SETUP_SERVICE,
+  env.USERMANAGEMENT_SERVICE, env.SETTINGS_CONFIGURATION_SERVICE
+]
+def services = []
+if (params.SERVICES_TO_DEPLOY?.trim()) {
+  def selected = params.SERVICES_TO_DEPLOY.split(',').collect { it.trim() }
+  services = selected.contains('all') ? allServices : selected
+} else {
+  // No checkbox selection → default to all (same semantics as before)
+  services = allServices
+}
+
+
+                    for (svc in services) {
+                        def backupPath = "${env.BACKUP_DIR}/backend/java/backup"
+                        def deployPath = "${env.WINDOWS_SHARE_PATH}/backend/java/deploy"
+
+                        echo "Restoring backup for ${svc} from ${backupPath} to ${deployPath}..."
+
+                        withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-170', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                            sh """
+                                set -e
+                                sudo mkdir -p /mnt/backup_restore_folder
+                                sudo mkdir -p /mnt/backend_deploy_folder
+
+                                if mountpoint -q /mnt/backup_restore_folder; then
+                                    sudo umount /mnt/backup_restore_folder
+                                fi
+
+                                if mountpoint -q /mnt/backend_deploy_folder; then
+                                    sudo umount /mnt/backend_deploy_folder
+                                fi
+
+                                # Mount backup and deploy folders
+                                sudo mount -t cifs '${backupPath}' /mnt/backup_restore_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777
+                                sudo mount -t cifs '${deployPath}' /mnt/backend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777
+
+                                # Find latest backup folder
+                                latest_backup=\$(ls -dt /mnt/backup_restore_folder/backup_* 2>/dev/null | head -n1)
+
+                                if [ -z "\$latest_backup" ]; then
+                                    echo "No backup folders found for ${svc}"
+                                    sudo umount /mnt/backup_restore_folder
+                                    sudo umount /mnt/backend_deploy_folder
+                                    exit 1
+                                fi
+
+                                echo "Restoring files from: \$latest_backup"
+                                sudo cp -r "\$latest_backup"/* /mnt/backend_deploy_folder/${svc}/
+
+                                sudo umount /mnt/backup_restore_folder
+                                sudo umount /mnt/backend_deploy_folder
+                            """
+                        }
+
+                        echo "Backup restored for ${svc}."
+                    }
+                }
+            }
+        }
+
+        
+
+
+
+stage('Deploy Services') {
+  steps {
+    script {
+      def targetServices = []
+      if (env.AFFECTED_SERVICES?.trim()) {
+        targetServices = env.AFFECTED_SERVICES.split(',') as List
+      } else if (params.SERVICES_TO_DEPLOY?.trim()) {
+        def selected = params.SERVICES_TO_DEPLOY.split(',').collect { it.trim() }
+        def allSvcs = [
+          'eurekaServer','commons','admin','home',
+          'authentication','gateway','entity-setup',
+          'userManagement','settings-and-configuration'
+        ]
+        targetServices = selected.contains('all') ? allSvcs : selected
+      } else {
+        targetServices = [
+          'eurekaServer','commons','admin','home',
+          'authentication','gateway','entity-setup',
+          'userManagement','settings-and-configuration'
+        ]
+      }
+
+      targetServices = targetServices.unique()
+      echo "Target services for deployment: ${targetServices}"
+
+      def mrAffectedServices = targetServices
+      echo "Services affected by current build: ${mrAffectedServices}"
+
+      // Initialize variables
+      def allServicesToDeploy = []
+      def artifacts = [:]
+      def artifactTimestamps = [:]
+
+      // ---------------------------------------------------------
+      // Use ONLY current build workspace Dev jars
+      // Do NOT inspect enplan_artifacts at all
+      // ---------------------------------------------------------
+      
+mrAffectedServices.each { svc ->
+  def devWsJar = env."${svc}_DEV_WORKSPACE_JAR"
+  if (devWsJar?.trim()) {
+    artifacts[svc] = devWsJar
+    artifactTimestamps[svc] = sh(
+      script: "stat -c %Y '${devWsJar}'",
+      returnStdout: true
+    ).trim()
+    echo "Using current build workspace DEV artifact for ${svc}: ${devWsJar}"
+  } else {
+    echo "WARNING: No current build DEV workspace jar found for ${svc}"
+  }
+}
+
+
+      allServicesToDeploy = mrAffectedServices.findAll { artifacts[it] }
+
+      if (allServicesToDeploy.size() == 0) {
+        echo "No services to deploy."
+        return
+      }
+
+      echo "Services to deploy (current build only): ${allServicesToDeploy}"
+
+      def deployList = allServicesToDeploy.join(',')
+      def shouldDeploy = false
+
+      try {
+        input(
+          message: "Deploy ${allServicesToDeploy.size()} service(s): ${deployList}",
+          ok: "Deploy now"
+        )
+        shouldDeploy = true
+      } catch (org.jenkinsci.plugins.workflow.steps.FlowInterruptedException e) {
+        echo "Deployment was aborted by user."
+        shouldDeploy = false
+      }
+
+      if (shouldDeploy) {
+        def deploymentOrder = mrAffectedServices.findAll { artifacts[it] }
+        echo "Deployment order: Current build services only"
+        echo "Final deployment order: ${deploymentOrder}"
+
+        for (svc in deploymentOrder) {
+          def artifactPath = artifacts[svc]
+          if (!artifactPath) {
+            echo "No artifact found for service ${svc}. Skipping deployment."
+            continue
+          }
+
+          def deployPath = "${env.WINDOWS_SHARE_PATH}/backend/java/deploy"
+          def backupPath = "${env.BACKUP_DIR}/backend/java/backup"
+
+          // Verify artifact exists before deployment
+          def artifactExists = sh(
+            script: "test -f '${artifactPath}' && echo 'true' || echo 'false'",
+            returnStdout: true
+          ).trim()
+
+          if (artifactExists != 'true') {
+            echo "Error: Artifact file not found at ${artifactPath}. Skipping deployment of ${svc}."
+            continue
+          }
+
+          def fileName = artifactPath.tokenize('/')[-1]
+          def fileTimestamp = sh(
+            script: "stat -c '%y' '${artifactPath}'",
+            returnStdout: true
+          ).trim()
+
+          echo "Deploying ${svc} to ${deployPath} (created: ${fileTimestamp}) using artifact: ${artifactPath}"
+
+          // Deploy to Dev server (170)
+          withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-170', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+            def serviceDir = "/mnt/backend_deploy_folder/${svc}"
+
+            sh """
+              sudo mkdir -p /mnt/backend_backup_folder /mnt/backend_deploy_folder
+
+              # === Backup Phase ===
+              if mountpoint -q /mnt/backend_backup_folder; then
+                echo "${WIN_PASS}" | sudo -S umount /mnt/backend_backup_folder || exit 1
+              fi
+
+              echo "${WIN_PASS}" | sudo -S mount -t cifs ${backupPath} /mnt/backend_backup_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777 || exit 1
+
+              TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+              BACKUP_FOLDER="/mnt/backend_backup_folder/${svc}/backup_\$TIMESTAMP"
+              echo "Creating backup at \$BACKUP_FOLDER"
+              echo "${WIN_PASS}" | sudo -S mkdir -p "\$BACKUP_FOLDER"
+
+              # Mount deploy folder to read its contents for backup
+              if mountpoint -q /mnt/backend_deploy_folder; then
+                echo "${WIN_PASS}" | sudo -S umount /mnt/backend_deploy_folder || exit 1
+              fi
+
+              echo "${WIN_PASS}" | sudo -S mount -t cifs ${deployPath} /mnt/backend_deploy_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777 || exit 1
+
+              # Backup existing files for this service only
+              if [ -d "/mnt/backend_deploy_folder/${svc}" ] && [ "\$(ls -A /mnt/backend_deploy_folder/${svc} 2>/dev/null)" ]; then
+                echo "${WIN_PASS}" | sudo -S cp -r /mnt/backend_deploy_folder/${svc}/* "\$BACKUP_FOLDER/" || true
+              else
+                echo "No files found in /mnt/backend_deploy_folder/${svc} to backup."
+              fi
+
+              # Keep only last 5 backups
+              echo "${WIN_PASS}" | sudo -S ls -dt /mnt/backend_backup_folder/${svc}/backup_* 2>/dev/null | tail -n +6 | xargs -r -I {} sudo rm -rf "{}" || true
+
+              echo "${WIN_PASS}" | sudo -S umount /mnt/backend_backup_folder
+
+              # === Deploy Phase ===
+              sudo mkdir -p /mnt/backend_deploy_folder
+              if mountpoint -q /mnt/backend_deploy_folder; then
+                echo "${WIN_PASS}" | sudo -S umount /mnt/backend_deploy_folder || exit 1
+              fi
+
+              echo "${WIN_PASS}" | sudo -S mount -t cifs ${deployPath} /mnt/backend_deploy_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777 || exit 1
+
+              # Ensure service-specific folder exists
+              echo "${WIN_PASS}" | sudo -S mkdir -p "${serviceDir}"
+
+              # Copy jar into the correct service folder
+              echo "${WIN_PASS}" | sudo -S cp "${artifactPath}" "${serviceDir}/${fileName}" || {
+                echo "Failed to copy JAR for ${svc}"
+                echo "${WIN_PASS}" | sudo -S umount /mnt/backend_deploy_folder
+                exit 1
+              }
+
+              echo "${WIN_PASS}" | sudo -S umount /mnt/backend_deploy_folder
+            """
+          }
+
+          echo "Deployed ${svc} to Dev server (170) with backup created."
+
+          // Windows service name mapping
+          def serviceNames = [
+            'admin': 'AdminJava',
+            'authentication': 'AuthenticationJava',
+            'commons': 'CommonsJava',
+            'entity-setup': 'EntitySetUpJava',
+            'eurekaServer': 'EurekaServerJava',
+            'home': 'HomeJava',
+            'gateway': 'GatewayJava',
+            'userManagement': 'UserManagementJava',
+            'settings-and-configuration': 'SettingsConfigurationJava'
+          ]
+
+          def serviceName = serviceNames[svc]
+
+          if (serviceName) {
+            echo "🔄 Restarting service ${serviceName} using pure sc commands..."
+
+            withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-170', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+              sh """
+                cat > /tmp/restart_service.py << 'EOF'
+import winrm
+import sys
+import time
+
+def restart_service(host, username, password, service_name, jar_path, service_dir):
+    try:
+        session = winrm.Session(f'http://{host}:5985/wsman', auth=(username, password), transport='ntlm')
+
+        print(f"Checking service {service_name}...")
+        result = session.run_cmd(f'sc query {service_name}')
+        print(f"Service query: {result.std_out.decode()}")
+
+        print(f"Stopping {service_name}...")
+        result = session.run_cmd(f'sc stop {service_name}')
+        print(f"Stop result: {result.status_code}")
+        print(f"Stop output: {result.std_out.decode()}")
+
+        time.sleep(10)
+
+        print(f"Starting {service_name}...")
+        result = session.run_cmd(f'sc start {service_name}')
+        print(f"Start result: {result.status_code}")
+        print(f"Start output: {result.std_out.decode()}")
+
+        time.sleep(10)
+
+        result = session.run_cmd(f'sc query {service_name}')
+        print(f"Final status: {result.std_out.decode()}")
+        return True
+    except Exception as e:
+        print(f"Error: {e}")
+        return False
+
+if __name__ == "__main__":
+    if len(sys.argv) != 7:
+        print("Usage: python script.py host username password service_name jar_path service_dir")
+        sys.exit(1)
+
+    host, username, password, service_name, jar_path, service_dir = sys.argv[1:7]
+    success = restart_service(host, username, password, service_name, jar_path, service_dir)
+    sys.exit(0 if success else 1)
+EOF
+
+                /opt/winrm-env/bin/python3 /tmp/restart_service.py ${env.WINDOWS_SERVER} ${WIN_USER} ${WIN_PASS} ${serviceName} "D:\\\\enplan-artifacts\\\\backend\\\\java\\\\deploy\\\\${svc}\\\\${fileName}" "D:\\\\enplan-artifacts\\\\backend\\\\java\\\\deploy\\\\${svc}"
+              """
+            }
+
+            // Verify service registration with Eureka
+            try {
+              def response = sh(
+                script: "curl -s -o /dev/null -w '%{http_code}' http://172.16.20.170:8761/eureka/apps/${serviceName} || echo 000",
+                returnStdout: true
+              ).trim()
+
+              echo "🔍 Service registration status check: ${response}"
+
+              if (response == "200") {
+                echo "✅ Service ${serviceName} successfully registered with Eureka"
+              } else {
+                echo "⚠️ Service ${serviceName} not yet registered with Eureka (will retry)"
+                sleep(30)
+
+                response = sh(
+                  script: "curl -s -o /dev/null -w '%{http_code}' http://172.16.20.170:8761/eureka/apps/${serviceName} || echo 000",
+                  returnStdout: true
+                ).trim()
+
+                if (response == "200") {
+                  echo "✅ Service ${serviceName} now registered with Eureka"
+                } else {
+                  echo "❌ Service ${serviceName} failed to register with Eureka. Manual check required."
+                }
+              }
+            } catch (Exception e) {
+              echo "Error checking service status: ${e.message}"
+            }
+
+            echo "✅ Deployment and restart of ${serviceName} completed"
+          } else {
+            echo "⚠️ No Windows service configured for ${svc} - files deployed only"
+          }
+
+          // Persist QA artifact after successful DEV deployment
+          def qaWsJar = env."${svc}_QA_WORKSPACE_JAR"
+          if (qaWsJar?.trim()) {
+            def qaJarName = qaWsJar.tokenize('/').last()
+
+            sh """
+              mkdir -p ${ARTIFACT_STORAGE_DIR}
+              chmod 777 ${ARTIFACT_STORAGE_DIR}
+
+              # Remove older QA jars for this service
+              find ${ARTIFACT_STORAGE_DIR} -maxdepth 1 -type f -name '${svc}*.jar' -delete || true
+
+              # Store latest QA artifact for 116
+              cp "${qaWsJar}" "${ARTIFACT_STORAGE_DIR}/${qaJarName}"
+            """
+
+            env."${svc}_QA_PERSISTED_ARTIFACT" = "${ARTIFACT_STORAGE_DIR}/${qaJarName}"
+            echo "✅ Stored QA artifact for ${svc} at ${env."${svc}_QA_PERSISTED_ARTIFACT"}"
+          } else {
+            echo "WARNING: No QA workspace jar found for ${svc}; skipping QA persist."
+          }
+
+          // Persist PROD artifact after successful DEV deployment
+          def prodWsJar = env."${svc}_PROD_WORKSPACE_JAR"
+          if (prodWsJar?.trim()) {
+            def prodJarName = prodWsJar.tokenize('/').last()
+            def prodJarNameWithSuffix = prodJarName.replaceFirst(/\.jar$/, '-prod.jar')
+
+            sh """
+              mkdir -p ${PROD_ARTIFACT_STORAGE_DIR}
+              chmod 777 ${PROD_ARTIFACT_STORAGE_DIR}
+
+              # Remove older PROD jars for this service
+              find ${PROD_ARTIFACT_STORAGE_DIR} -maxdepth 1 -type f -name '${svc}*-prod.jar' -delete || true
+
+              # Store latest PROD artifact with -prod suffix
+              cp "${prodWsJar}" "${PROD_ARTIFACT_STORAGE_DIR}/${prodJarNameWithSuffix}"
+            """
+
+            env."${svc}_PROD_ARTIFACT" = "${PROD_ARTIFACT_STORAGE_DIR}/${prodJarNameWithSuffix}"
+            echo "✅ Stored PROD artifact for ${svc} at ${env."${svc}_PROD_ARTIFACT"}"
+          } else {
+            echo "WARNING: No PROD workspace jar found for ${svc}; skipping PROD artifact persist."
+          }
+
+          echo "Artifact for ${svc} came from current workspace."
+        }
+
+        echo "QA deployment completed successfully."
+        echo "Production artifacts are available in ${PROD_ARTIFACT_STORAGE_DIR} for separate production deployment."
+
+        sh """
+          echo "Artifacts available for production deployment:"
+          find ${PROD_ARTIFACT_STORAGE_DIR} -name '*.jar' -exec ls -la {} \\; || echo "No production artifacts found"
+        """
+      } else {
+        // User aborted/skipped deployment approval
+        echo "Deployment was aborted/skipped by user."
+        echo "No new QA artifacts from the current build were stored."
+        echo "No new PROD artifacts from the current build were stored."
+        echo "Artifacts are persisted only after successful deployment to Dev server (170)."
+
+        sh """
+          echo "Existing QA artifacts already stored for 116 (if any):"
+          find ${ARTIFACT_STORAGE_DIR} -name '*.jar' -ls || echo "No QA artifacts found"
+
+          echo "Existing PROD artifacts already stored from earlier successful deployments (if any):"
+          find ${PROD_ARTIFACT_STORAGE_DIR} -name '*.jar' -ls || echo "No PROD artifacts found"
+        """
+      }
+    }
+  }
+}
+
+
+
+
+}
+
+    
+
+post {
+  always {
+    script {
+      sh """
+        set -e
+
+        mkdir -p "${RELEASE_NOTES_WORKSPACE_DIR}"
+
+        if [ -f "${RELEASE_NOTES_CURRENT_VIEW_FILE}" ]; then
+          cp "${RELEASE_NOTES_CURRENT_VIEW_FILE}" "${RELEASE_NOTES_WORKSPACE_DIR}/CURRENT_RELEASE.md"
+        else
+          cat > "${RELEASE_NOTES_WORKSPACE_DIR}/CURRENT_RELEASE.md" <<EOF
+# Current Release
+Status: Not Available
+
+No active release note has been created yet.
+EOF
+        fi
+
+        if [ -f "${RELEASE_NOTES_CURRENT_NUMBER_FILE}" ]; then
+          RELEASE_NO=\$(cat "${RELEASE_NOTES_CURRENT_NUMBER_FILE}" | tr -d '[:space:]')
+          RELEASE_FILE="${RELEASE_NOTES_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").md"
+          if [ -f "\$RELEASE_FILE" ]; then
+            cp "\$RELEASE_FILE" "${RELEASE_NOTES_WORKSPACE_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").md"
+          fi
+        fi
+      """
+
+      archiveArtifacts artifacts: 'release-notes/*.md', fingerprint: true, allowEmptyArchive: true
+
+      // If the run was marked UNSTABLE/ABORTED by non-blocking steps, force it back to SUCCESS
+      // Leave FAILURE untouched so hard failures (e.g., Quality Gate not OK) remain red.
+      if (!currentBuild.result || currentBuild.result in ['UNSTABLE', 'ABORTED']) {
+        currentBuild.result = 'SUCCESS'
+      }
+    }
+  }
+}
+
+
+
+}

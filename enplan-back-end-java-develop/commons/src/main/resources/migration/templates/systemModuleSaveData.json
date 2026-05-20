@@ -1,0 +1,13 @@
+{
+  "tableName": "systemmodule",
+  "csvData": [
+    "_ops|module_id|module_name|module_description|toggle_switch",
+    "n||'Budgeting'|'This module enables planning financial goals for various periods across the location hierarchy, merchandise hierarchy, or both.'|'False'",
+    "n||'Inventory / OTB Planning'|'This module enables planning future inventory requirements, adjusting the plan based on current inventory status, and tracking inventory-related anomalies.'|'False'",
+    "n||'Assortment Planning'|'This module enables selecting the optimal product mix across locations and time periods to satisfy customer preferences, while determining the types, quantities, and presentation of products to create a balanced, profitable, and cohesive assortment that aligns with customer needs and seasonal trends.'|'False'",
+    "n||'Allocation and Replenishment'|'This module enables the setup of business rules and manages the distribution of inventory across multiple locations or sales channels to efficiently meet demand. It also optimizes inventory levels by restocking or transferring products between distribution nodes.'|'False'",
+    "n||'Financial Planning and Analysis'|'This module encompasses budgeting, forecasting, and analyzing financial data to aid strategic business decisions and maintain the company’s financial well-being.'|'False'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "module_id"
+}

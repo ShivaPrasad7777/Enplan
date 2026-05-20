@@ -1,0 +1,60 @@
+{
+  "tableName": "userinfo",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "BIGSERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "firstname",
+      "aliasName": "firstname",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "lastname",
+      "aliasName": "lastname",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "email",
+      "aliasName": "email",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "password",
+      "aliasName": "password",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    }
+  ]
+}

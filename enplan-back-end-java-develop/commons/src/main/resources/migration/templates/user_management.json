@@ -1,0 +1,313 @@
+{
+  "tableName": "user_management",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "firstname",
+      "aliasName": "FirstName",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "lastname",
+      "aliasName": "LastName",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "phonenumber",
+      "aliasName": "PhoneNumber",
+      "dataType": "VARCHAR",
+      "columnSize": 30,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "role",
+      "aliasName": "Role",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "department",
+      "aliasName": "Department",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "emailid",
+      "aliasName": "EmailId",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    },
+    {
+      "columnName": "reportingmanager",
+      "aliasName": "ReportingManager",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 8
+    },
+    {
+      "columnName": "dottedorprojectmanager",
+      "aliasName": "DottedORProjectManager",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 9
+    },
+    {
+      "columnName": "selfreporting",
+      "aliasName": "SelfReporting",
+      "dataType": "BOOLEAN",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 10
+    },
+    {
+      "columnName": "regions",
+      "aliasName": "Regions",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 11
+    },
+    {
+      "columnName": "countries",
+      "aliasName": "Country",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 12
+    },
+    {
+      "columnName": "divisions",
+      "aliasName": "Divisions",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 13
+    },
+    {
+      "columnName": "groups",
+      "aliasName": "Groups",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 14
+    },
+    {
+      "columnName": "departments",
+      "aliasName": "departments",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 15
+    },
+    {
+      "columnName": "class",
+      "aliasName": "class",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 16
+    },
+    {
+      "columnName": "subClass",
+      "aliasName": "subClass",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 17
+    },
+    {
+      "columnName": "permissions",
+      "aliasName": "Permissions",
+      "dataType": "JSON",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 18
+    },
+    {
+      "columnName": "createdat",
+      "aliasName": "CreatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 19
+    },
+    {
+      "columnName": "lastupdatedat",
+      "aliasName": "LastUpdatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 20
+    },
+    {
+      "columnName": "status",
+      "aliasName": "Status",
+      "dataType": "VARCHAR",
+      "columnSize": 20,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 21
+    },
+    {
+      "columnName": "isenabled",
+      "aliasName": "IsEnabled",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 22
+    },
+    {
+      "columnName": "createdby",
+      "aliasName": "CreatedBy",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 23
+    },
+    {
+      "columnName": "lastupdatedby",
+      "aliasName": "LastUpdatedBy",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 24
+    },
+    {
+      "columnName": "transferedby",
+      "aliasName": "TransferedBy",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 25
+    },
+    {
+      "columnName": "transferedto",
+      "aliasName": "TransferedTo",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 26
+    },
+    {
+      "columnName": "transfereddate",
+      "aliasName": "TransferedDate",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 27
+    },
+    {
+      "columnName": "password",
+      "aliasName": "Password",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 28
+    }
+  ]
+}

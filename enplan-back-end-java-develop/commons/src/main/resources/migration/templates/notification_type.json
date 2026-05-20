@@ -1,0 +1,82 @@
+{
+  "tableName": "notification_type",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "notification_type",
+      "aliasName": "notificationType",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "description",
+      "aliasName": "description",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "is_active",
+      "aliasName": "isActive",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "is_enable",
+      "aliasName": "isEnable",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "updated_at",
+      "aliasName": "updatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    }
+  ]
+}

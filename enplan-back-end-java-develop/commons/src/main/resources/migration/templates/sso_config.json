@@ -1,0 +1,126 @@
+{
+  "tableName": "sso_config",
+  "columnSchema": [
+    {
+      "columnName": "config_id",
+      "aliasName": "configId",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "provider_id",
+      "aliasName": "providerId",
+      "dataType": "INTEGER",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "client_id",
+      "aliasName": "clientId",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "client_secret",
+      "aliasName": "clientSecret",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "idp_url",
+      "aliasName": "idpUrl",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "certificate",
+      "aliasName": "certificate",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "redirect_url",
+      "aliasName": "redirectUrl",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    },
+    {
+      "columnName": "tenant_id",
+      "aliasName": "tenantId",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 8
+    },
+    {
+      "columnName": "auth_protocol",
+      "aliasName": "authProtocol",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 9
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 10
+    },
+    {
+      "columnName": "updated_at",
+      "aliasName": "updatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 11
+    }
+  ]
+}

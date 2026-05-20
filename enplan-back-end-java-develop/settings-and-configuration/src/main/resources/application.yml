@@ -1,0 +1,110 @@
+server:
+  port: 8099
+  ssl:
+    enabled: ${SERVER_SSL_ENABLED:false}
+
+spring:
+  application:
+    name: settings-and-configuration
+  profiles:
+    active: local  # Default profile
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/EnPlan # Local default
+    username: postgres
+    password: admin
+    driver-class-name: org.postgresql.Driver
+
+  cloud:
+    discovery:
+      enabled: true
+
+  sql:
+    init:
+      mode: always
+
+  # No Flyway configuration in this module; migrations run only from commons
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/  # Local default
+  instance:
+    prefer-ip-address: true
+  cloud:
+    discovery:
+      enabled: true
+
+# Swagger UI / OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
+    syntax-highlight:
+      activated: true
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,swagger-ui
+
+app:
+  frontend:
+    base-url: http://localhost:3000
+  server:
+    host: localhost
+  external:
+    view-creator:
+      url: http://localhost:50005  # Local default
+    auth:
+      url: http://localhost:50001  # Local default
+  eureka:
+    server:
+      url: http://localhost:8761
+  migration:
+    api:
+      create-table-url: http://localhost:50005/api/v1/data/Data/CreateTable
+      save-data-url: http://localhost:50005/api/v1/data/Data/SaveData
+  microsoft:
+    oauth2:
+      authorize-path: /oauth2/v2.0/authorize  # Configurable OAuth2 authorize path
+      authority-url: https://login.microsoftonline.com/  # Configurable authority URL
+      default-scope: https://graph.microsoft.com/.default openid profile email  # Configurable default scope
+      openid-config-path: /v2.0/.well-known/openid-configuration  # Configurable OpenID configuration path
+      token-path: /oauth2/v2.0/token  # Configurable OAuth2 token path
+    graph:
+      base-url: https://graph.microsoft.com/v1.0  # Configurable Microsoft Graph API base URL
+  openapi:
+    servers:
+      qa:
+        url: http://172.16.20.116:8099
+        description: QA/Test Server (116)
+      prod:
+        url: http://172.16.20.118:8099
+        description: Production Server (118)
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:3001
+      - http://localhost:8080
+      - http://localhost:4200
+      - http://127.0.0.1:3000
+      - http://127.0.0.1:3001
+      - http://127.0.0.1:8080
+      - http://127.0.0.1:4200
+      - http://172.16.20.116:*
+      - http://172.16.20.118:*
+      - https://172.16.20.116:3000
+      - https://172.16.20.118:3000
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600

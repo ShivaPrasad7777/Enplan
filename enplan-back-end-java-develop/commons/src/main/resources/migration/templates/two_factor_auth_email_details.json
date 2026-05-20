@@ -1,0 +1,35 @@
+{
+  "tableName": "two_factor_auth_email_details",
+  "columnSchema": [
+    {"columnName": "config_id",
+      "aliasName": "configId",
+      "dataType": "SERIAL",
+      "columnSize": 0, "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {"columnName": "email_subject",
+      "aliasName": "emailSubject",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "email_body",
+      "aliasName": "emailBody",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    }
+  ]
+}

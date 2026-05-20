@@ -1,0 +1,5 @@
+rootProject.name = 'ENPLAN-Back-end-Java'
+
+include 'admin', 'commons', 'eurekaServer', 'home', 'authentication', 'gateway', 'entity-setup', 'userManagement','settings-and-configuration'
+
+

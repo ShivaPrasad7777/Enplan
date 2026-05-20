@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.iqg.enplan.entitysetup.grpc";
+option java_outer_classname = "GreeterProto";
+
+// Define the Greeter service
+service Greeter {
+  // Sends a greeting
+  rpc SayHello(HelloRequest) returns (HelloReply) {}
+  
+  // Sends a personalized greeting with user details
+  rpc SayHelloWithDetails(HelloRequestWithDetails) returns (HelloReplyWithDetails) {}
+}
+
+// The request message containing the user's name
+message HelloRequest {
+  string name = 1;
+}
+
+// The response message containing the greeting
+message HelloReply {
+  string message = 1;
+}
+
+// The request message with additional user details
+message HelloRequestWithDetails {
+  string name = 1;
+  string department = 2;
+  int32 id = 3;
+}
+
+// The response message with additional information
+message HelloReplyWithDetails {
+  string message = 1;
+  string greeting_time = 2;
+  string request_id = 3;
+}

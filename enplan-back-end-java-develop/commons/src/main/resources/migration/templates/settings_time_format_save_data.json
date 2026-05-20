@@ -1,0 +1,12 @@
+{
+  "tableName": "settings_time_format",
+  "csvData": [
+    "_ops|id|time_format|created_at|updated_at",
+    "n||'HH:mm (24-hour)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'HH:mm:ss (24-hour with seconds)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'hh:mm A (12-hour)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'hh:mm:ss A (12-hour with seconds)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

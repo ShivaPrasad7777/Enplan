@@ -1,0 +1,11 @@
+{
+  "tableName": "authenticator_type_master",
+  "csvData": [
+    "_ops|id|type_name",
+    "n||'Microsoft Authenticator'",
+    "n||'Google Authenticator'",
+    "n||'Authy'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

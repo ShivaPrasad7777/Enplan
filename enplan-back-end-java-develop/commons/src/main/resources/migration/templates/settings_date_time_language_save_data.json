@@ -1,0 +1,94 @@
+{
+  "multiSave": [
+    {
+      "tableName": "settings_time_zone",
+      "csvData": [
+        "_ops|time_zone|countries|created_at|updated_at",
+        "n||'(UTC -05:00) Eastern Standard Time – New York'|'New York'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +04:30) Afghanistan Standard Time – Kabul'|'Kabul'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -09:00) Alaskan Standard Time – Anchorage'|'Anchorage'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Albania Standard Time – Tirane'|'Tirane'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Algeria Standard Time – Algiers'|'Algiers'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -11:00) American Samoa Standard Time – Pago Pago'|'Pago Pago'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Andorra Standard Time – Andorra'|'Andorra'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Angola Standard Time – Luanda'|'Luanda'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Anguilla Standard Time – Anguilla'|'Anguilla'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +13:00) Antarctica Standard Time – McMurdo'|'McMurdo'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Antigua and Barbuda Standard Time – Antigua'|'Antigua'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -03:00) Argentina Standard Time – Buenos Aires'|'Buenos Aires'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +04:00) Armenia Standard Time – Yerevan'|'Yerevan'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Aruba Standard Time – Aruba'|'Aruba'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +11:00) Australia Standard Time – Lord Howe'|'Lord Howe'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +08:00) Australian Western Standard Time – Perth'|'Perth'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Austria Standard Time – Vienna'|'Vienna'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +04:00) Azerbaijan Standard Time – Baku'|'Baku'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -05:00) Bahamas Standard Time – Nassau'|'Nassau'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +03:00) Bahrain Standard Time – Bahrain'|'Bahrain'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +06:00) Bangladesh Standard Time – Dhaka'|'Dhaka'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Barbados Standard Time – Barbados'|'Barbados'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +03:00) Belarus Standard Time – Minsk'|'Minsk'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Belgium Standard Time – Brussels'|'Brussels'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -06:00) Belize Standard Time – Belize'|'Belize'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Benin Standard Time – Porto-Novo'|'Porto-Novo'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Bermuda Standard Time – Bermuda'|'Bermuda'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +06:00) Bhutan Standard Time – Thimphu'|'Thimphu'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Bolivia, Plurinational State of Standard Time – La Paz'|'La Paz'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -04:00) Bonaire, Sint Eustatius and Saba Standard Time – Kralendijk'|'Kralendijk'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Bosnia and Herzegovina Standard Time – Sarajevo'|'Sarajevo'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +02:00) Botswana Standard Time – Gaborone'|'Gaborone'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -03:00) Brasilia Standard Time – São Paulo'|'São Paulo'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -02:00) Brazil Standard Time – Noronha'|'Noronha'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +06:00) British Indian Ocean Territory Standard Time – Chagos'|'Chagos'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +08:00) Brunei Darussalam Standard Time – Brunei'|'Brunei'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +02:00) Bulgaria Standard Time – Sofia'|'Sofia'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +00:00) Burkina Faso Standard Time – Ouagadougou'|'Ouagadougou'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +02:00) Burundi Standard Time – Bujumbura'|'Bujumbura'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -01:00) Cabo Verde Standard Time – Cape Verde'|'Cape Verde'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +07:00) Cambodia Standard Time – Phnom Penh'|'Phnom Penh'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Cameroon Standard Time – Douala'|'Douala'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -03:30) Canada Standard Time – St Johns'|'St Johns'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -05:00) Cayman Islands Standard Time – Cayman'|'Cayman'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Central African Republic Standard Time – Bangui'|'Bangui'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Central European Time – Prague'|'Prague'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -06:00) Central Standard Time – Chicago'|'Chicago'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -06:00) Central Standard Time (Mexico) – Mexico City'|'Mexico City'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +01:00) Chad Standard Time – Ndjamena'|'Ndjamena'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC -03:00) Chile Standard Time – Santiago'|'Santiago'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'(UTC +08:00) China Standard Time – Shanghai'|'Shanghai'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+      ],
+      "hasHeaders": true
+    },
+    {
+      "tableName": "settings_date_format",
+      "csvData": [
+        "_ops|date_format|created_at|updated_at",
+        "n||'YYYY/MM/DD'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'DD/MM/YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'MM/DD/YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'DD Mon YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'Mon DD, YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+      ],
+      "hasHeaders": true
+    },
+    {
+      "tableName": "settings_time_format",
+      "csvData": [
+        "_ops|time_format|created_at|updated_at",
+        "n||'HH:mm (24-hour)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'HH:mm:ss (24-hour with seconds)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'hh:mm A (12-hour)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'hh:mm:ss A (12-hour with seconds)'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+      ],
+      "hasHeaders": true
+    },
+    {
+      "tableName": "settings_language_preference",
+      "csvData": [
+        "_ops|language_preference|created_at|updated_at",
+        "n||'English'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+        "n||'Arabic'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+      ],
+      "hasHeaders": true
+    }
+  ]
+}

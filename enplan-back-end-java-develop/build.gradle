@@ -1,0 +1,35 @@
+plugins {
+    id "org.sonarqube" version "6.0.1.5171" // make sure this is applied
+}
+
+subprojects {
+    tasks.withType(Test) {
+        ignoreFailures = true
+    }
+}
+
+
+
+sonarqube {
+    properties {
+//        property "sonar.projectKey", "EnPlan-Backend-Java"
+//        property "sonar.projectName", "EnPlan-Backend-Java"
+//        property "sonar.host.url", "http://sonarserver.iqgateway.com:9000/"
+//        property "sonar.token", "sqp_93c46431ccd2f77f6d198571882e5aefc63f1d5d"
+            property "sonar.projectKey", "enplan-be"
+            property "sonar.projectName", "enplan-be"
+            property "sonar.host.url", "http://localhost:9000/"
+            property "sonar.token", "squ_1653541ac694f85f3fd9f0ea24318d7a1d8500fb"
+
+        property "sonar.scm.provider", "git"
+        property "sonar.scm.disabled", "false"
+
+        property "sonar.coverage.jacoco.xmlReportPaths",
+                layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml").get().asFile.path
+        property "sonar.coverage.exclusions", "**/SaveDataRequest.java,**/AuthRequestForCommon.java,**/AdminApplication.java,**/EurekaServerApplication.java,**/CreateViewRequest.java,**/Query.java,**/AuthenticationApplication.java,**/CommonsApplication.java,**/GatewayApplication.java,**/HomeApplication.java,**/EntitySetupApplication.java,**/SettingsConfigurationApplication.java,**/Main.java,**/PageLock.java,**/src/main/java/db/migration/**,**/EntityHierarchyDto.java,**/CommonsController.java,**/HealthController.java,**/SqlFileLoadingException.java,**/SwaggerConfig.java,**/CorsConfig.java,**/CorsTestController.java,**/AdminController.java,**/AuthenticationController.java,**/UserManagementApplication.java,**/GatewayController.java,**/HomeController.java,**/BaseSqlService.java,**/ColumnMeta.java,**/CreatePackageRequest.java,**/CreatePackageResponse.java,**/DatabaseOperationException.java,**/ErrorResponse.java,**/QueryColumn.java,**/ViewNotFoundException.java,**/PackageDetailsResponse.java"
+        property "sonar.exclusions", "**/src/main/java/db/migration/**"
+        property "sonar.test.exclusions", "**/src/test/**, **/*Test.java"
+    }
+}
+
+

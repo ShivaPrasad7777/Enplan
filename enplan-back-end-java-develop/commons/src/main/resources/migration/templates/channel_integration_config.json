@@ -1,0 +1,148 @@
+{
+  "tableName": "channel_integration_config",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "BIGSERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "provider",
+      "aliasName": "provider",
+      "dataType": "VARCHAR",
+      "columnSize": 50,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "webhook_url",
+      "aliasName": "webhookUrl",
+      "dataType": "VARCHAR",
+      "columnSize": 1000,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "tenant_id",
+      "aliasName": "tenantId",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "client_id",
+      "aliasName": "clientId",
+      "dataType": "VARCHAR",
+      "columnSize": 500,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "client_secret",
+      "aliasName": "clientSecret",
+      "dataType": "VARCHAR",
+      "columnSize": 1000,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "channel_name",
+      "aliasName": "channelName",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    },
+    {
+      "columnName": "channel_id",
+      "aliasName": "channelId",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 8
+    },
+    {
+      "columnName": "workspace_name",
+      "aliasName": "workspaceName",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 9
+    },
+    {
+      "columnName": "oauth_token",
+      "aliasName": "oauthToken",
+      "dataType": "VARCHAR",
+      "columnSize": 1000,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 10
+    },
+    {
+      "columnName": "is_active",
+      "aliasName": "isActive",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 11
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 12
+    },
+    {
+      "columnName": "updated_at",
+      "aliasName": "updatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 13
+    }
+  ]
+}

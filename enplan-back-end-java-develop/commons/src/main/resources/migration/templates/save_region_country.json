@@ -1,0 +1,9 @@
+{
+  "tableName": "region_country",
+  "csvData": [
+    "_ops|id|regions|countries|divisions|groups|departments|class|subClass",
+    "n||'[\"KUWAIT\", \"CENTRAL PROVINCE\", \"EASTERN PROVINCE\", \"WESTERN PROVINCE\", \"UAE\"]'|'[\"KWT\", \"KSA\", \"UAE\"]'|'[\"Apparel\", \"Beauty\", \"Non-Apparel\"]'|'[\"Consumables\", \"Cosmetics\", \"Healthcare\", \"Kids\", \"Men\", \"Personal Care\", \"Women\"]'|'[\"Consumables\", \"Face\", \"Children’s health\", \"Complementary medicine\", \"Eye/ear care\", \"Boys’ apparel\", \"Girls apparel\", \"Boys’ accessories\", \"Men apparel\", \"Men accessories\", \"Beauty accessories\", \"Deodorants\", \"Women apparel\"]'|'[\"Consumables\", \"Eye liner/pencil\", \"Concealer\", \"Mascara\", \"Foundation\", \"Primer\", \"Lip liner/pencil\", \"Cold & cough\", \"Multivitamins & minerals\", \"Contact lenses & solutions\", \"Outerwear\", \"Denims\", \"Footwear\", \"Accessories\", \"Face\", \"Female\", \"Kids\"]'|'[\"Paper bags\", \"Liner/pencil\", \"Concealer\", \"Mascara\", \"Foundation\", \"Primer\", \"Lip liner/pencil\", \"Cold & cough\", \"Multivitamins & minerals\", \"Contact lenses & solutions\", \"Sweater\", \"Jogger\", \"Uniform\", \"Casual\", \"Accessories\", \"Eye lashes & eye brows\", \"Make up removers\", \"Select Sub Class\", \"Liquids\", \"Sprays\", \"Jacket\"]'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

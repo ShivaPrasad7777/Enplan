@@ -1,0 +1,137 @@
+{
+  "tableName": "otp_verification",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "BIGSERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "phone_number",
+      "aliasName": "phoneNumber",
+      "dataType": "VARCHAR",
+      "columnSize": 20,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "email_address",
+      "aliasName": "emailAddress",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "otp_code",
+      "aliasName": "otpCode",
+      "dataType": "VARCHAR",
+      "columnSize": 10,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "expires_at",
+      "aliasName": "expiresAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "retry_count",
+      "aliasName": "retryCount",
+      "dataType": "INTEGER",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    },
+    {
+      "columnName": "max_retries",
+      "aliasName": "maxRetries",
+      "dataType": "INTEGER",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 8
+    },
+    {
+      "columnName": "is_verified",
+      "aliasName": "isVerified",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 9
+    },
+    {
+      "columnName": "is_expired",
+      "aliasName": "isExpired",
+      "dataType": "BOOLEAN",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 10
+    },
+    {
+      "columnName": "session_id",
+      "aliasName": "sessionId",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 11
+    },
+    {
+      "columnName": "state_id",
+      "aliasName": "stateId",
+      "dataType": "VARCHAR",
+      "columnSize": 255,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 12
+    }
+  ]
+}

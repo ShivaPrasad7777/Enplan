@@ -1,0 +1,21 @@
+{
+  "tableName": "test_table",
+  "columns": [
+    {
+      "name": "id",
+      "type": "BIGINT",
+      "primaryKey": true,
+      "autoIncrement": true
+    },
+    {
+      "name": "name",
+      "type": "VARCHAR(255)",
+      "nullable": false
+    },
+    {
+      "name": "description",
+      "type": "TEXT",
+      "nullable": true
+    }
+  ]
+}

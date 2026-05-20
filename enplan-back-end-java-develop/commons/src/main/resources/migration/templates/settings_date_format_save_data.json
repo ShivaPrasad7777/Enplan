@@ -1,0 +1,13 @@
+{
+  "tableName": "settings_date_format",
+  "csvData": [
+    "_ops|id|date_format|created_at|updated_at",
+    "n||'YYYY/MM/DD'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'DD/MM/YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'MM/DD/YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'DD Mon YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'Mon DD, YYYY'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

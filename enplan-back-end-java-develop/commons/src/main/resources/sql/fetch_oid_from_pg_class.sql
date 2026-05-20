@@ -1,0 +1,1 @@
+SELECT oid::text AS oid_value FROM pg_class WHERE relname = ? AND relkind = ?

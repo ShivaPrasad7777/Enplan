@@ -1,0 +1,14 @@
+{
+  "tableName": "systemgroup",
+  "csvData": [
+    "_ops|id|label",
+    "n||'Calendar'",
+    "n||'Location'",
+    "n||'Merchandise'",
+    "n||'Currency'",
+    "n||'Price'",
+    "n||'Size'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

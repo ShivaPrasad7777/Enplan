@@ -1,0 +1,11 @@
+{
+  "tableName": "settings_language_preference",
+  "csvData": [
+    "_ops|id|language_preference|created_at|updated_at",
+    "n||'English'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'Arabic'|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+  ],
+  "hasHeaders": true
+  ,
+  "uniqueColumn": "id"
+}

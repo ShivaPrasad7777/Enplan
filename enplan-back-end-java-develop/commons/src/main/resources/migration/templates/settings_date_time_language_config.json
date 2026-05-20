@@ -1,0 +1,110 @@
+{
+  "tableName": "settings_date_time_language_config",
+  "columnSchema": [
+    {
+      "columnName": "id",
+      "aliasName": "id",
+      "dataType": "BIGSERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "time_zone_id",
+      "aliasName": "timeZoneId",
+      "dataType": "BIGINT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "foreignKey": {
+        "referenceTable": "settings_time_zone",
+        "referenceColumn": "id",
+        "onDelete": "RESTRICT",
+        "onUpdate": "CASCADE",
+        "constraintName": "fk_settings_dt_lang_config_time_zone"
+      },
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    },
+    {
+      "columnName": "date_format_id",
+      "aliasName": "dateFormatId",
+      "dataType": "BIGINT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "foreignKey": {
+        "referenceTable": "settings_date_format",
+        "referenceColumn": "id",
+        "onDelete": "RESTRICT",
+        "onUpdate": "CASCADE",
+        "constraintName": "fk_settings_dt_lang_config_date_format"
+      },
+      "isSequenceColumn": false,
+      "columnOrderIndex": 3
+    },
+    {
+      "columnName": "time_format_id",
+      "aliasName": "timeFormatId",
+      "dataType": "BIGINT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "foreignKey": {
+        "referenceTable": "settings_time_format",
+        "referenceColumn": "id",
+        "onDelete": "RESTRICT",
+        "onUpdate": "CASCADE",
+        "constraintName": "fk_settings_dt_lang_config_time_format"
+      },
+      "isSequenceColumn": false,
+      "columnOrderIndex": 4
+    },
+    {
+      "columnName": "language_preference_id",
+      "aliasName": "languagePreferenceId",
+      "dataType": "BIGINT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "foreignKey": {
+        "referenceTable": "settings_language_preference",
+        "referenceColumn": "id",
+        "onDelete": "RESTRICT",
+        "onUpdate": "CASCADE",
+        "constraintName": "fk_settings_dt_lang_config_language_preference"
+      },
+      "isSequenceColumn": false,
+      "columnOrderIndex": 5
+    },
+    {
+      "columnName": "created_at",
+      "aliasName": "createdAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 6
+    },
+    {
+      "columnName": "updated_at",
+      "aliasName": "updatedAt",
+      "dataType": "TIMESTAMP",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": true,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 7
+    }
+  ]
+}

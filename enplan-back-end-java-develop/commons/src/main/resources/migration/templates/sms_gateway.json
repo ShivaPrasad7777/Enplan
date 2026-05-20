@@ -1,0 +1,27 @@
+{
+  "tableName": "sms_gateway",
+  "columnSchema": [
+    {
+      "columnName": "gateway_id",
+      "aliasName": "gateway_id",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "name",
+      "aliasName": "name",
+      "dataType": "VARCHAR",
+      "columnSize": 100,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": true,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    }
+  ]
+}

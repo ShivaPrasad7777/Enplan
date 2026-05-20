@@ -1,0 +1,6 @@
+projectKey=EnPlan-Backend-Java
+serverUrl=http://sonarserver.iqgateway.com:9000
+serverVersion=25.2.0.102705
+dashboardUrl=http://sonarserver.iqgateway.com:9000/dashboard?id=EnPlan-Backend-Java
+ceTaskId=f19ee057-0dcd-4e21-bf8f-bef9b3283515
+ceTaskUrl=http://sonarserver.iqgateway.com:9000/api/ce/task?id=f19ee057-0dcd-4e21-bf8f-bef9b3283515

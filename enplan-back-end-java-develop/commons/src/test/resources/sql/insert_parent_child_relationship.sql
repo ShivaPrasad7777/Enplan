@@ -1,0 +1,1 @@
+INSERT INTO view_relationship (parent_view_name, child_view_name) VALUES (?, ?);

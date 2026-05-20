@@ -1,0 +1,11 @@
+{
+  "tableName": "minimum_digits_master",
+  "csvData": [
+    "_ops|id|digits_label",
+    "n||'4'",
+    "n||'6'",
+    "n||'8'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

@@ -1,0 +1,693 @@
+pipeline {
+    agent { label 'enplan' }
+    
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+    choice(name: 'MANUAL_ACTION', choices: ['Deploy', 'Restore'], description: 'Select action')
+    choice(name: 'SERVICE_TO_RESTORE', choices: ['all', 'eurekaServer', 'commons', 'admin', 'home', 'authentication', 'gateway', 'entity-setup', 'userManagement', 'settings-and-configuration'], description: 'Select service to restore (only applicable for Restore action)')
+    choice(name: 'DEPLOYMENT_TIMING', choices: ['Deploy Now', 'Deploy at 4:00 AM'], description: 'When to deploy (only applicable for Deploy action)')
+    }
+
+    environment {
+        // Service names
+    EUREKA_SERVICE = 'eurekaServer'
+    COMMONS_SERVICE = 'commons'
+    ADMIN_SERVICE = 'admin'
+    HOME_SERVICE = 'home'
+    AUTHENTICATION = 'authentication'
+    GATEWAY = 'gateway'
+    ENTITY_SETUP_SERVICE = 'entity-setup'
+    USERMANAGEMENT_SERVICE = 'userManagement'
+    SETTINGS_CONFIGURATION_SERVICE = 'settings-and-configuration'
+        
+        // Production server configuration (118)
+        PROD_SERVER = "172.16.20.118"
+        PROD_SHARE_PATH = "//${PROD_SERVER}/enplan-artifacts/backend/java/deploy"
+        PROD_BACKUP_DIR = "//${PROD_SERVER}/enplan-artifacts/backend/java/backup"
+        
+        // Storage directory for production artifacts
+        PROD_ARTIFACT_STORAGE_DIR = "/home/enplanrunner/enplan_artifacts_for_prod/ready_for_prod"
+    }
+
+    stages {
+        stage('Prepare') {
+            steps {
+                script {
+                    echo "Production action triggered: ${params.MANUAL_ACTION}"
+                    
+                    if (params.MANUAL_ACTION == 'Restore') {
+                        echo "Service selected for restore: ${params.SERVICE_TO_RESTORE}"
+                    } else if (params.MANUAL_ACTION == 'Deploy') {
+                        echo "Deployment timing: ${params.DEPLOYMENT_TIMING}"
+                    }
+
+                    // Ensure Production artifacts storage directory exists
+                    sh """
+                        mkdir -p ${PROD_ARTIFACT_STORAGE_DIR}
+                        chmod 777 ${PROD_ARTIFACT_STORAGE_DIR}
+                        echo "Production artifacts directory: ${PROD_ARTIFACT_STORAGE_DIR}"
+                        ls -la ${PROD_ARTIFACT_STORAGE_DIR}
+                    """
+                }
+            }
+        }
+
+        stage('Schedule Deployment') {
+            when { 
+                allOf {
+                    expression { params.MANUAL_ACTION == 'Deploy' }
+                    expression { params.DEPLOYMENT_TIMING == 'Deploy at 4:00 AM' }
+                }
+            }
+            steps {
+                script {
+                    // Find artifacts to get a list of services to deploy
+                    def artifactsOutput = sh(script: "find ${PROD_ARTIFACT_STORAGE_DIR} -name '*.jar' || echo ''", returnStdout: true).trim()
+                    
+                    if (!artifactsOutput) {
+                        error "No artifacts found in production storage directory: ${PROD_ARTIFACT_STORAGE_DIR}"
+                    }
+                    
+                    // Extract service names from artifacts                    
+                    def knownServices = ['eurekaServer','commons','admin','home','authentication','gateway','entity-setup','userManagement','settings-and-configuration']
+                    def services = []
+                    artifactsOutput.split('\n').each { filePath ->
+                        if (filePath) {
+                            def fileName = filePath.tokenize('/')[-1]
+                            def serviceName = knownServices.find { svc ->
+                                fileName.startsWith(svc + '-') || fileName.contains(svc + '-')
+                                        }
+                                if (!serviceName) {
+                                    serviceName = fileName.tokenize('-')[0] // fallback only
+                                        }
+                                services.add(serviceName)
+                                }
+                            }
+                    
+                    // Calculate the next 4:00 AM time
+                    def now = new Date()
+                    def cal = Calendar.instance
+                    cal.time = now
+                    def currentHour = cal.get(Calendar.HOUR_OF_DAY)
+                    def currentMinute = cal.get(Calendar.MINUTE)
+                      // If it's already past 7:04 PM, schedule for next day
+                    if (currentHour > 4 || (currentHour == 4 && currentMinute > 0)) {
+                        cal.add(Calendar.DAY_OF_MONTH, 1)
+                    }
+                    
+                    // Set time to 7:04 PM (for testing - change back to 4:00 AM in production)
+                    cal.set(Calendar.HOUR_OF_DAY, 4)
+                    cal.set(Calendar.MINUTE, 0)
+                    cal.set(Calendar.SECOND, 0)
+                    
+                    def deployTime = cal.time
+                    def formattedTime = deployTime.format("yyyy-MM-dd HH:mm:ss")
+                    def cronExpression = "${cal.get(Calendar.MINUTE)} ${cal.get(Calendar.HOUR_OF_DAY)} ${cal.get(Calendar.DAY_OF_MONTH)} ${cal.get(Calendar.MONTH) + 1} *"
+                    
+                    echo "Deployment will be scheduled for ${formattedTime}"
+                    echo "Services that will be deployed: ${services.join(', ')}"
+                      // Create a temporary script to execute at the scheduled time with proper escaping
+                    sh """
+                        mkdir -p /home/enplanrunner/scheduled_deployments
+                        cat > /home/enplanrunner/scheduled_deployments/deploy_at_${cal.timeInMillis}.sh << 'END_OF_SCRIPT'
+#!/bin/bash
+# Scheduled production deployment script
+LOGFILE="/home/enplanrunner/scheduled_deployments/deploy_log_\$(date +%Y%m%d%H%M%S).log"
+
+echo "Starting scheduled production deployment at \$(date)" | tee \$LOGFILE
+
+# Configure Jenkins connection details
+JENKINS_URL="http://jenkins.iqgateway.com:8080"
+if [[ "\$JENKINS_URL" != */ ]]; then
+    JENKINS_URL="\$JENKINS_URL/"
+fi
+
+# Jenkins credentials
+JENKINS_USER="venkatesh.gurudatta"
+JENKINS_API_TOKEN="113b3e4b832c4a530c78696cc6b3b35c3e"
+
+# Use the correct job path including folder structure
+JOB_PATH="job/Enplan/job/EnPlan-Backend-Java%20(Production-Deployment)"
+
+echo "Using Jenkins URL: \$JENKINS_URL" | tee -a \$LOGFILE
+echo "Job path: \$JOB_PATH" | tee -a \$LOGFILE
+echo "Attempting to trigger build with API token..." | tee -a \$LOGFILE
+
+# Use basic authentication with API token and a timeout to prevent hanging
+HTTP_STATUS=\$(curl --connect-timeout 10 --max-time 30 -s -o /dev/null -w "%{http_code}" -u "\$JENKINS_USER:\$JENKINS_API_TOKEN" \\
+    -X POST "\${JENKINS_URL}\${JOB_PATH}/buildWithParameters?MANUAL_ACTION=Deploy&DEPLOYMENT_TIMING=Deploy%20Now")
+
+if [[ "\$HTTP_STATUS" == "201" || "\$HTTP_STATUS" == "200" ]]; then
+    echo "Successfully triggered Jenkins build with status \$HTTP_STATUS" | tee -a \$LOGFILE
+else
+    echo "Failed to trigger Jenkins build. HTTP status: \$HTTP_STATUS" | tee -a \$LOGFILE
+    
+    # Retry with full response for debugging
+    echo "Retrying with full response output for debugging..." | tee -a \$LOGFILE
+    curl -v --connect-timeout 10 --max-time 30 -u "\$JENKINS_USER:\$JENKINS_API_TOKEN" \\
+        -X POST "\${JENKINS_URL}\${JOB_PATH}/buildWithParameters?MANUAL_ACTION=Deploy&DEPLOYMENT_TIMING=Deploy%20Now" 2>&1 | tee -a \$LOGFILE
+    
+    # If that fails, try with build endpoint instead of buildWithParameters
+    if [ "\$HTTP_STATUS" != "201" ] && [ "\$HTTP_STATUS" != "200" ]; then
+        echo "First attempt failed. Trying build endpoint instead..." | tee -a \$LOGFILE
+        curl -v --connect-timeout 10 --max-time 30 -u "\$JENKINS_USER:\$JENKINS_API_TOKEN" \\
+            -X POST "\${JENKINS_URL}\${JOB_PATH}/build" 2>&1 | tee -a \$LOGFILE
+    fi
+fi
+
+# Wait for a moment to allow Jenkins to process the request
+sleep 10
+
+# Check if artifacts are still present in the storage directory
+echo "Checking if artifacts are still present in storage directory:" | tee -a \$LOGFILE
+ls -la /home/enplanrunner/enplan_artifacts_for_prod/ready_for_prod >> \$LOGFILE
+
+echo "Script execution completed at \$(date)" | tee -a \$LOGFILE
+chmod 644 \$LOGFILE
+END_OF_SCRIPT
+                        chmod +x /home/enplanrunner/scheduled_deployments/deploy_at_${cal.timeInMillis}.sh
+                    """
+                      // Schedule the script with at command
+                    def minute = cal.get(Calendar.MINUTE)
+                    def minuteStr = minute < 10 ? "0${minute}" : "${minute}"
+                    sh "echo '/home/enplanrunner/scheduled_deployments/deploy_at_${cal.timeInMillis}.sh' | at ${cal.get(Calendar.HOUR_OF_DAY)}:${minuteStr} ${cal.get(Calendar.MONTH) + 1}/${cal.get(Calendar.DAY_OF_MONTH)}/${cal.get(Calendar.YEAR)}"
+                    
+                    echo "Deployment has been scheduled for ${formattedTime}. The following services will be deployed: ${services.join(', ')}"
+                    echo "You can check scheduled jobs with 'atq' command or cancel with 'atrm <job_id>'"
+                    echo "Logs will be available in /home/enplanrunner/scheduled_deployments/deploy_log_*.log"
+                }
+            }
+        }
+
+        stage('Restore Production Backup') {
+            when { expression { params.MANUAL_ACTION == 'Restore' } }
+            steps {
+                script {
+                    def services = []
+                    
+                    // Determine which services to restore based on the parameter
+                    if (params.SERVICE_TO_RESTORE == 'all') {
+                        services = [
+                            "${env.EUREKA_SERVICE}",
+                            "${env.COMMONS_SERVICE}",
+                            "${env.ADMIN_SERVICE}",
+                            "${env.HOME_SERVICE}",
+                            "${env.AUTHENTICATION}",
+                            "${env.GATEWAY}",
+                            "${env.ENTITY_SETUP_SERVICE}",
+                            "${env.USERMANAGEMENT_SERVICE}",
+                            "${env.SETTINGS_CONFIGURATION_SERVICE}"
+                        ]
+                    } else {
+                        services = [params.SERVICE_TO_RESTORE]
+                    }
+                    
+                    echo "Will restore backup for the following service(s): ${services.join(', ')}"
+
+                    for (svc in services) {
+                        def backupPath = "${env.PROD_BACKUP_DIR}/${svc}"
+                        def deployPath = "${env.PROD_SHARE_PATH}/${svc}"
+
+                        echo "Restoring backup for ${svc} in PRODUCTION from ${backupPath} to ${deployPath}..."
+
+                        withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-118', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                            sh """
+                                set -e
+                                sudo mkdir -p /mnt/backup_restore_folder
+                                sudo mkdir -p /mnt/backend_deploy_folder
+
+                                if mountpoint -q /mnt/backup_restore_folder; then
+                                    sudo umount /mnt/backup_restore_folder
+                                fi
+
+                                if mountpoint -q /mnt/backend_deploy_folder; then
+                                    sudo umount /mnt/backend_deploy_folder
+                                fi
+                                
+                                # Mount backup and deploy folders with timeout
+                                timeout 30s sudo mount -t cifs '${backupPath}' /mnt/backup_restore_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777 || {
+                                    echo "Mount operation timed out for backup folder"
+                                    exit 1
+                                }
+                                timeout 30s sudo mount -t cifs '${deployPath}' /mnt/backend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777 || {
+                                    echo "Mount operation timed out for deploy folder"
+                                    sudo umount -f /mnt/backup_restore_folder || true
+                                    exit 1
+                                }
+
+                                # Find latest backup folder
+                                latest_backup=\$(ls -dt /mnt/backup_restore_folder/backup_* 2>/dev/null | head -n1)
+
+                                if [ -z "\$latest_backup" ]; then
+                                    echo "No backup folders found for ${svc} in production"
+                                    sudo umount /mnt/backup_restore_folder
+                                    sudo umount /mnt/backend_deploy_folder
+                                    exit 1
+                                fi
+
+                                echo "Restoring files from: \$latest_backup"
+                                sudo cp -r "\$latest_backup"/* /mnt/backend_deploy_folder/
+
+                                sudo umount /mnt/backup_restore_folder
+                                sudo umount /mnt/backend_deploy_folder
+                            """
+                        }
+
+                        echo "Backup restored for ${svc} in PRODUCTION environment."
+                        
+                        // NEW: Add service restart after restore
+                        def serviceNames = [
+                            'admin': 'AdminJava',
+                            'authentication': 'AuthenticationJava',
+                            'commons': 'CommonsJava',
+                            'entity-setup': 'EntityJava',
+                            'eurekaServer': 'EurekaServerJava',
+                            'home': 'HomeJava',
+                            'gateway': 'GatewayJava',
+                            'userManagement': 'UserManagementJava',
+                            'settings-and-configuration': 'SettingsConfigurationJava'
+                        ]
+                        
+                        def serviceName = serviceNames[svc]
+                        if (serviceName) {
+                            echo "🔄 Restarting PRODUCTION service ${serviceName} after restore..."
+                            
+                            withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-118', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                                sh """
+                                    # Create Production Service Restart Script
+                                    cat > /tmp/restart_prod_service.py << 'EOF'
+import winrm
+import sys
+import time
+
+def restart_production_service(host, username, password, service_name, jar_path, service_dir):
+    try:
+        # Create WinRM session
+        session = winrm.Session(f'http://{host}:5985/wsman', auth=(username, password), transport='ntlm')
+        
+        print(f"🔍 Checking PRODUCTION service {service_name}...")
+        result = session.run_cmd(f'sc query {service_name}')
+        print(f"Service status: {result.std_out.decode()}")
+        
+        # Graceful stop with timeout
+        print(f"🛑 Stopping PRODUCTION service {service_name}...")
+        result = session.run_cmd(f'sc stop {service_name}')
+        print(f"Stop result: {result.status_code}")
+        print(f"Stop output: {result.std_out.decode()}")
+        
+        # Wait longer for production graceful shutdown
+        time.sleep(15)
+        
+        # Verify stopped
+        result = session.run_cmd(f'sc query {service_name}')
+        status = result.std_out.decode()
+        if "STOPPED" not in status:
+            print("⚠️ Service not stopped gracefully, checking if force stop is needed...")
+            time.sleep(5)
+        
+        # Start service
+        print(f"▶️ Starting PRODUCTION service {service_name}...")
+        result = session.run_cmd(f'sc start {service_name}')
+        print(f"Start result: {result.status_code}")
+        print(f"Start output: {result.std_out.decode()}")
+        
+        # Extended wait for production startup
+        time.sleep(30)
+        
+        # Health check with retries
+        for i in range(3):
+            result = session.run_cmd(f'sc query {service_name}')
+            status = result.std_out.decode()
+            if "RUNNING" in status:
+                print(f"✅ PRODUCTION service {service_name} is running")
+                return True
+            print(f"⏳ Service not yet running, retry {i+1}/3...")
+            time.sleep(10)
+        
+        print(f"❌ PRODUCTION service {service_name} failed to start properly")
+        return False
+        
+    except Exception as e:
+        print(f"❌ Error restarting PRODUCTION service: {e}")
+        return False
+
+if __name__ == "__main__":
+    if len(sys.argv) != 7:
+        print("Usage: python script.py host username password service_name jar_path service_dir")
+        sys.exit(1)
+    
+    host, username, password, service_name, jar_path, service_dir = sys.argv[1:7]
+    success = restart_production_service(host, username, password, service_name, jar_path, service_dir)
+    sys.exit(0 if success else 1)
+EOF
+                                    
+                                    # Execute production restart
+                                    /opt/winrm-env/bin/python3 /tmp/restart_prod_service.py ${PROD_SERVER} ${WIN_USER} ${WIN_PASS} ${serviceName} "D:\\enplan-artifacts\\backend\\java\\deploy\\${svc}\\*.jar" "D:\\enplan-artifacts\\backend\\java\\deploy\\${svc}"
+                                """
+                            }
+                            
+                            // NEW: Production Service Verification after restore
+                            try {
+                                echo "🔍 Verifying PRODUCTION service registration after restore..."
+                                def response = sh(script: "curl -s -o /dev/null -w '%{http_code}' http://172.16.20.118:8761/eureka/apps/${serviceName} || echo 000", returnStdout: true).trim()
+                                
+                                if (response == "200") {
+                                    echo "✅ PRODUCTION service ${serviceName} successfully registered after restore"
+                                } else {
+                                    echo "⚠️ PRODUCTION service ${serviceName} not registered, waiting..."
+                                    sleep(45)
+                                    response = sh(script: "curl -s -o /dev/null -w '%{http_code}' http://172.16.20.118:8761/eureka/apps/${serviceName} || echo 000", returnStdout: true).trim()
+                                    if (response == "200") {
+                                        echo "✅ PRODUCTION service ${serviceName} now registered after restore"
+                                    } else {
+                                        echo "❌ PRODUCTION service ${serviceName} registration failed after restore - manual check required"
+                                    }
+                                }
+                            } catch (Exception e) {
+                                echo "⚠️ Error checking PRODUCTION service status after restore: ${e.message}"
+                            }
+                            
+                            echo "✅ Restore and restart of ${serviceName} completed"
+                        } else {
+                            echo "⚠️ No Windows service configured for ${svc} - files restored only"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to Production') {
+            when { 
+                allOf {
+                    expression { params.MANUAL_ACTION == 'Deploy' }
+                    expression { params.DEPLOYMENT_TIMING == 'Deploy Now' }
+                }
+            }
+            steps {
+                script {
+                    // Ensure the restart script exists before any service restart
+                    sh """
+cat > /tmp/restart_prod_service.py << 'EOF'
+import winrm
+import sys
+import time
+
+def restart_production_service(host, username, password, service_name, jar_path, service_dir):
+    try:
+        # Create WinRM session
+        session = winrm.Session(f'http://{host}:5985/wsman', auth=(username, password), transport='ntlm')
+        print(f"🔍 Checking PRODUCTION service {service_name}...")
+        result = session.run_cmd(f'sc query {service_name}')
+        print(f"Service status: {result.std_out.decode()}")
+        print(f"🛑 Stopping PRODUCTION service {service_name}...")
+        result = session.run_cmd(f'sc stop {service_name}')
+        print(f"Stop result: {result.status_code}")
+        print(f"Stop output: {result.std_out.decode()}")
+        time.sleep(15)
+        result = session.run_cmd(f'sc query {service_name}')
+        status = result.std_out.decode()
+        if "STOPPED" not in status:
+            print("⚠️ Service not stopped gracefully, checking if force stop is needed...")
+            time.sleep(5)
+        print(f"▶️ Starting PRODUCTION service {service_name}...")
+        result = session.run_cmd(f'sc start {service_name}')
+        print(f"Start result: {result.status_code}")
+        print(f"Start output: {result.std_out.decode()}")
+        time.sleep(30)
+        for i in range(3):
+            result = session.run_cmd(f'sc query {service_name}')
+            status = result.std_out.decode()
+            if "RUNNING" in status:
+                print(f"✅ PRODUCTION service {service_name} is running")
+                return True
+            print(f"⏳ Service not yet running, retry {i+1}/3...")
+            time.sleep(10)
+        print(f"❌ PRODUCTION service {service_name} failed to start properly")
+        return False
+    except Exception as e:
+        print(f"❌ Error restarting PRODUCTION service: {e}")
+        return False
+
+if __name__ == "__main__":
+    if len(sys.argv) != 7:
+        print("Usage: python script.py host username password service_name jar_path service_dir")
+        sys.exit(1)
+    host, username, password, service_name, jar_path, service_dir = sys.argv[1:7]
+    success = restart_production_service(host, username, password, service_name, jar_path, service_dir)
+    sys.exit(0 if success else 1)
+EOF
+"""
+                    def artifacts = [:]
+                    
+                    // Find existing artifacts in production storage
+                    def artifactsOutput = sh(script: "find ${PROD_ARTIFACT_STORAGE_DIR} -name '*.jar' || echo ''", returnStdout: true).trim()
+                    
+                    if (!artifactsOutput) {
+                        error "No artifacts found in production storage directory: ${PROD_ARTIFACT_STORAGE_DIR}"
+                    }
+                    
+                    // Map artifacts by service name
+                    def knownServices = ['eurekaServer','commons','admin','home','authentication','gateway','entity-setup','userManagement','settings-and-configuration']
+                    artifactsOutput.split('\n').each { filePath ->
+                    if (filePath) {
+                        def fileName = filePath.tokenize('/')[ -1 ]
+                        def serviceName = knownServices.find { svc ->
+                            fileName.startsWith(svc + '-') || fileName.contains(svc + '-')
+                            }
+                            if (!serviceName) {
+                                serviceName = fileName.tokenize('-')[0] // fallback only
+                                }
+                                artifacts[serviceName] = filePath
+                            }
+                        }
+                    
+                    // Deploy all services that have artifacts available
+                    def services = artifacts.keySet() as List
+                    
+                    if (services.isEmpty()) {
+                        error "No deployable artifacts found in ${PROD_ARTIFACT_STORAGE_DIR}"
+                    }
+                    
+                    echo "Starting deployment to PRODUCTION server (118) for services: ${services.join(', ')}"
+                    
+                    // Deploy each service
+                    for (svc in services) {
+                        def artifactPath = artifacts[svc]
+                        def deployPath = "${env.PROD_SHARE_PATH}/${svc}"
+                        def backupPath = "${env.PROD_BACKUP_DIR}/${svc}"
+                        
+                        echo "Deploying ${svc} to PRODUCTION using artifact: ${artifactPath}"
+                        
+                        withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-118', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                            sh """
+                                sudo mkdir -p /mnt/backend_backup_folder /mnt/backend_deploy_folder
+
+                                # === Create backup directory if it doesn't exist ===
+                                if ! sudo mount -t cifs ${backupPath} /mnt/backend_backup_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777 2>/dev/null; then
+                                    echo "Backup folder doesn't exist, creating it..."
+                                    
+                                    # Mount parent folder to create the structure
+                                    sudo mkdir -p /mnt/backend_parent
+                                    if sudo mount -t cifs "//${PROD_SERVER}/enplan-artifacts/backend/java" /mnt/backend_parent -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777; then
+                                        # Create the necessary directory structure
+                                        sudo mkdir -p "/mnt/backend_parent/backup/${svc}"
+                                        sudo umount /mnt/backend_parent
+                                        
+                                        # Now try mounting again
+                                        if ! sudo mount -t cifs ${backupPath} /mnt/backend_backup_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777; then
+                                            echo "Failed to mount backup directory even after creation attempts."
+                                            exit 1
+                                        fi
+                                    else
+                                        echo "Failed to mount parent directory to create backup structure."
+                                        exit 1
+                                    fi
+                                fi
+
+                                # === Create backup ===
+                                TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+                                BACKUP_FOLDER="/mnt/backend_backup_folder/backup_\$TIMESTAMP"
+                                echo "Creating backup at \$BACKUP_FOLDER"
+                                sudo mkdir -p "\$BACKUP_FOLDER"
+
+                                # === Create deploy directory if it doesn't exist ===
+                                if ! sudo mount -t cifs ${deployPath} /mnt/backend_deploy_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777 2>/dev/null; then
+                                    echo "Deploy folder doesn't exist, creating it..."
+                                    
+                                    sudo umount /mnt/backend_backup_folder
+                                    
+                                    # Mount parent folder to create the structure
+                                    sudo mkdir -p /mnt/backend_parent
+                                    if sudo mount -t cifs "//${PROD_SERVER}/enplan-artifacts/backend/java" /mnt/backend_parent -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777; then
+                                        # Create the necessary directory structure
+                                        sudo mkdir -p "/mnt/backend_parent/deploy/${svc}"
+                                        sudo umount /mnt/backend_parent
+                                        
+                                        # Now mount backup again
+                                        sudo mount -t cifs ${backupPath} /mnt/backend_backup_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777
+        
+                                        # Now try mounting deploy again
+                                        if ! sudo mount -t cifs ${deployPath} /mnt/backend_deploy_folder -o username=${WIN_USER},password=${WIN_PASS},file_mode=0777,dir_mode=0777; then
+                                            echo "Failed to mount deploy directory even after creation attempts."
+                                            sudo umount /mnt/backend_backup_folder
+                                            exit 1
+                                        fi
+                                    else
+                                        echo "Failed to mount parent directory to create deploy structure."
+                                        sudo umount /mnt/backend_backup_folder
+                                        exit 1
+                                    fi
+                                fi
+
+                                # Backup existing files, but only if the directory isn't empty
+                                if [ "\$(ls -A /mnt/backend_deploy_folder)" ]; then
+                                    sudo cp -r /mnt/backend_deploy_folder/* "\$BACKUP_FOLDER/"
+                                    echo "Existing files backed up to \$BACKUP_FOLDER"
+                                else
+                                    echo "No files found in /mnt/backend_deploy_folder to backup for ${svc}."
+                                fi
+
+                                # Keep only last 5 backups
+                                sudo ls -dt /mnt/backend_backup_folder/backup_* | tail -n +6 | xargs -r -I {} sudo rm -rf {}
+
+                                # Copy the artifact to the deploy folder
+                                sudo cp ${artifactPath} /mnt/backend_deploy_folder/ || {
+                                    echo "Failed to copy JAR to Production"
+                                    sudo umount /mnt/backend_backup_folder
+                                    sudo umount /mnt/backend_deploy_folder
+                                    exit 1
+                                }
+
+                                # Verify deployment
+                                echo "Files in production deploy directory:"
+                                sudo ls -la /mnt/backend_deploy_folder/
+                                
+                                # Cleanup
+                                sudo umount /mnt/backend_backup_folder
+                                sudo umount /mnt/backend_deploy_folder
+                            """
+                        }
+
+                        echo "Successfully deployed ${svc} to PRODUCTION"
+                        
+                        // NEW: Add service restart after deployment
+                        def serviceNames = [
+                            'admin': 'AdminJava',
+                            'authentication': 'AuthenticationJava',
+                            'commons': 'CommonsJava',
+                            'entity-setup': 'EntityJava',
+                            'eurekaServer': 'EurekaServerJava',
+                            'home': 'HomeJava',
+                            'gateway': 'GatewayJava',
+                            'userManagement': 'UserManagementJava',
+                            'settings-and-configuration': 'SettingsConfigurationJava'
+                        ]
+                        
+                        def serviceName = serviceNames[svc]
+                        if (serviceName) {
+                            echo "🔄 Restarting PRODUCTION service ${serviceName}..."
+                            
+                            // Get the deployed JAR file name for service restart
+                            def fileName = artifactPath.tokenize('/')[-1]
+                            
+                            withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials-118', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                                sh """
+                                    # Use the same Python script as above for restart
+                                    /opt/winrm-env/bin/python3 /tmp/restart_prod_service.py ${PROD_SERVER} ${WIN_USER} ${WIN_PASS} ${serviceName} "D:\\enplan-artifacts\\backend\\java\\deploy\\${svc}\\${fileName}" "D:\\enplan-artifacts\\backend\\java\\deploy\\${svc}"
+                                """
+                            }
+                            
+                            // NEW: Production Service Verification
+                            try {
+                                echo "🔍 Verifying PRODUCTION service registration..."
+                                def response = sh(script: "curl -s -o /dev/null -w '%{http_code}' http://172.16.20.118:8761/eureka/apps/${serviceName} || echo 000", returnStdout: true).trim()
+                                
+                                if (response == "200") {
+                                    echo "✅ PRODUCTION service ${serviceName} successfully registered"
+                                } else {
+                                    echo "⚠️ PRODUCTION service ${serviceName} not registered, waiting..."
+                                    sleep(45)
+                                    response = sh(script: "curl -s -o /dev/null -w '%{http_code}' http://172.16.20.118:8761/eureka/apps/${serviceName} || echo 000", returnStdout: true).trim()
+                                    if (response == "200") {
+                                        echo "✅ PRODUCTION service ${serviceName} now registered"
+                                    } else {
+                                        echo "❌ PRODUCTION service ${serviceName} registration failed - manual check required"
+                                        env.PROD_SERVICE_WARNINGS = "${env.PROD_SERVICE_WARNINGS ?: ''}, ${serviceName}"
+                                    }
+                                }
+                            } catch (Exception e) {
+                                echo "⚠️ Error checking PRODUCTION service status: ${e.message}"
+                            }
+                            
+                            echo "✅ Deployment and restart of ${serviceName} completed"
+                        } else {
+                            echo "⚠️ No Windows service configured for ${svc} - files deployed only"
+                        }
+                        
+                        // Delete the artifact from production storage after successful deployment
+                        sh "rm -f ${artifactPath}"
+                        echo "Deleted artifact from production storage after successful deployment: ${artifactPath}"
+                    }
+                    
+                    echo "All available services have been deployed to PRODUCTION successfully"
+                    
+                    // Show remaining artifacts (if any)
+                    sh """
+                        remaining_artifacts=\$(find ${PROD_ARTIFACT_STORAGE_DIR} -name '*.jar' | wc -l)
+                        if [ \$remaining_artifacts -gt 0 ]; then
+                            echo "\$remaining_artifacts artifacts remain in production storage for future deployments:"
+                            find ${PROD_ARTIFACT_STORAGE_DIR} -name '*.jar' -exec ls -la {} \\;
+                        else
+                            echo "No artifacts remain in production storage."
+                        fi
+                    """
+                }
+            }
+        }
+    }
+    
+    post {
+        success {
+            script {
+                def message = "✅ PRODUCTION deployment completed successfully!"
+                if (env.PROD_SERVICE_WARNINGS) {
+                    message += "\n⚠️ Services requiring attention: ${env.PROD_SERVICE_WARNINGS}"
+                }
+                echo message
+            }
+        }
+        failure {
+            script {
+                def message = "❌ PRODUCTION deployment failed!"
+                echo message
+            }
+        }
+        always {
+            script {
+                if (env.PROD_SERVICE_WARNINGS) {
+                    echo "⚠️ Services requiring manual attention: ${env.PROD_SERVICE_WARNINGS}"
+                }
+            }
+            // Clean up any remaining mounts
+            sh '''
+                # Clean up any mount points that might still be mounted
+                mountpoint -q /mnt/backup_restore_folder && sudo umount -f /mnt/backup_restore_folder || true
+                mountpoint -q /mnt/backend_deploy_folder && sudo umount -f /mnt/backend_deploy_folder || true
+                mountpoint -q /mnt/backend_backup_folder && sudo umount -f /mnt/backend_backup_folder || true
+                mountpoint -q /mnt/backend_parent && sudo umount -f /mnt/backend_parent || true
+                
+                # Show any remaining mounts for debugging
+                echo "Remaining CIFS mounts:"
+                mount | grep cifs || echo "No CIFS mounts found"
+                
+                # Clean up Python scripts
+                rm -f /tmp/restart_prod_service.py || true
+            '''
+            cleanWs()
+        }
+    }
+}

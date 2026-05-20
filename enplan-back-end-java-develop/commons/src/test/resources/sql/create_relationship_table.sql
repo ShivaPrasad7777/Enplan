@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS view_relationship (
+    id UUID PRIMARY KEY DEFAULT RANDOM_UUID(),
+    parent_view_name VARCHAR(255) NOT NULL,
+    child_view_name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

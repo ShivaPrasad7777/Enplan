@@ -1,0 +1,12 @@
+{
+  "tableName": "notification_type",
+  "csvData": [
+    "_ops|id|notification_type|description|is_active|is_enable|created_at|updated_at",
+    "n||'Email Integrations'|'Configure and manage SMTP email settings for reliable notification delivery.'|false|false|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'Channel Integrations'|'Configure and manage channel settings using provider credentials and webhook URLs for seamless notification delivery.'|false|false|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'Mobile Notifications & Alerts'|'Configure and manage mobile notification settings using provider credentials and webhook URLs for alerts on mobile devices.'|false|false|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP",
+    "n||'System Notifications'|'Configure and manage system notification schedules with delivery frequency, timing, and push options.'|false|false|CURRENT_TIMESTAMP|CURRENT_TIMESTAMP"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

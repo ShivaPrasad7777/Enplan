@@ -1,0 +1,20 @@
+{
+  "tableName": "datatypemaster",
+  "csvData": [
+    "_ops|id|key|label",
+    "n||'INTEGER'|'Integer (INT)'",
+    "n||'DECIMAL'|'Decimal / Numeric (DECIMAL, NUMERIC)'",
+    "n||'FLOAT'|'Floating Point (FLOAT, DOUBLE)'",
+    "n||'TEXT'|'String / Text (CHAR, VARCHAR, TEXT)'",
+    "n||'BOOLEAN'|'Boolean'",
+    "n||'DATE'|'Date'",
+    "n||'TIME'|'Time'",
+    "n||'DATETIME'|'Date & Time (DATETIME, TIMESTAMP)'",
+    "n||'ENUM'|'Enumeration (ENUM)'",
+    "n||'JSON'|'JSON (JSON, JSONB)'",
+    "n||'BINARY'|'Binary (BLOB, BYTEA)'",
+    "n||'UUID'|'UUID'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

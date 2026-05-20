@@ -1,0 +1,40 @@
+{
+  "sourceDatabaseId": "019c70cd-3655-78b1-a6b5-81a6bbcb02b7",
+  "tableName": "SizeMaster",
+  "groupName": "Size",
+  "isDependentMaster": false,
+  "enableBuddy": false,
+  "isPredefined": true,
+  "columnMappings": [
+    {
+      "columnName": "Id",
+      "dataType": "SERIAL",
+      "isNullable": false,
+      "isPrimaryKey": true,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Auto"
+    },
+    {
+      "columnName": "SizeCode",
+      "dataType": "STRING",
+      "isNullable": false,
+      "isPrimaryKey": false,
+      "isUniqueColumn": true,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    },
+    {
+      "columnName": "Description",
+      "dataType": "STRING",
+      "isNullable": true,
+      "isPrimaryKey": false,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tableName": "saml_response",
+  "columnSchema": [
+    {
+      "columnName": "response_id",
+      "aliasName": "responseId",
+      "dataType": "SERIAL",
+      "columnSize": 0,
+      "isPrimaryKey": true,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": true,
+      "columnOrderIndex": 1
+    },
+    {
+      "columnName": "saml_response",
+      "aliasName": "samlResponse",
+      "dataType": "TEXT",
+      "columnSize": 0,
+      "isPrimaryKey": false,
+      "isNullable": false,
+      "createIndex": false,
+      "isSequenceColumn": false,
+      "columnOrderIndex": 2
+    }
+  ]
+}

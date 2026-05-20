@@ -1,0 +1,70 @@
+{
+  "sourceDatabaseId": "019c70cd-3655-78b1-a6b5-81a6bbcb02b7",
+  "tableName": "StoreMaster",
+  "groupName": "Location",
+  "isDependentMaster": false,
+  "enableBuddy": true,
+  "isPredefined": true,
+  "columnMappings": [
+    {
+      "columnName": "Id",
+      "dataType": "SERIAL",
+      "isNullable": false,
+      "isPrimaryKey": true,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Auto"
+    },
+    {
+      "columnName": "StoreCode",
+      "dataType": "STRING",
+      "isNullable": false,
+      "isPrimaryKey": false,
+      "isUniqueColumn": true,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    },
+    {
+      "columnName": "StoreName",
+      "dataType": "STRING",
+      "isNullable": true,
+      "isPrimaryKey": false,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    },
+    {
+      "columnName": "StoreArea",
+      "dataType": "DECIMAL",
+      "isNullable": true,
+      "isPrimaryKey": false,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    },
+    {
+      "columnName": "OpenDate",
+      "dataType": "DATE",
+      "isNullable": true,
+      "isPrimaryKey": false,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    },
+    {
+      "columnName": "CloseDate",
+      "dataType": "DATE",
+      "isNullable": true,
+      "isPrimaryKey": false,
+      "isUniqueColumn": false,
+      "transformExpression": null,
+      "enablePermissionFilter": false,
+      "columnMappingType": "Manual"
+    }
+  ]
+}

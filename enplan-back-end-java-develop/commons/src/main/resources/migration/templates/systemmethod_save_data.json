@@ -1,0 +1,11 @@
+{
+  "tableName": "systemmethod",
+  "csvData": [
+    "_ops|id|key|label",
+    "n||'ReferenceTable'|'Connect a Master Table'",
+    "n||'ReferenceTable'|'Connect existing table'",
+    "n||'Manual'|'Enter manually'"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}

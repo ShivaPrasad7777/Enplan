@@ -1,0 +1,20 @@
+id,legalbusinessname,displayname,entitytype,assignedentity
+3,dfsdf,fdssf,Rollup Entity,
+4,dfd,dfd,Planning Entity,
+5,fsdf,gdfgd,Planning Entity,
+6,sfsdf,sdfsdf,Rollup Entity,"[""fdssf"", ""fdsfs""]"
+7,test,test1,Rollup Entity,"[""fdssf""]"
+8,sadsad,sad,Planning Entity,
+9,sada,dsafdsafdsafsdfdsfsfsdfdsfsf,Rollup Entity,"[""fdsfsfsdfsdfffffffffffffffffffffffffffffffffffffffffffffff"", ""sdfsdf"", ""test1"", ""fdssf""]"
+1,Fort,Tert,Planning Entity,"[""fdssf""]"
+10,retwrterrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrre,erwwwrrewrwetwetettetrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr,Planning Entity,"[""fdsfsfsdfsdfffffffffffffffffffffffffffffffffffffffffffffff"", ""dsafdsafdsafsdfdsfsfsdfdsfsf""]"
+2,fdsf,fdsfsfsdfsdfffffffffffffffffffffffffffffffffffffffffffffff,Rollup Entity,"[""fdssf"", ""fdsfs"", ""sdfsdf"", ""test1""]"
+12,getef,shshdh,Planning Entity,
+11,ggggggggggggggggggggggggggggffdggtrgrtgtrgrgggggggg,ggggggggggggggggggggggggggggfdgdfgfdgfdgdgfdgdfggeresdadggggggggggggggggggg,Rollup Entity,"[""dsafdsafdsafsdfdsfsfsdfdsfsf"", ""fdssf""]"
+13,fgdfg,tetet,Planning Entity,"[""fdssf""]"
+14,frefdf,bgff,Planning Entity,"[""fdssf"", ""sdfsdf"", ""test1""]"
+15,gfgftg,ghfhgfh,Planning Entity,"[""fdssf""]"
+16,fgfdg,sddwa,Rollup Entity,
+17,dsfsf,ukjhgkj,Planning Entity,
+18,fdsdra,Aas,Planning Entity,
+19,ffdsdf,2423,Rollup Entity,

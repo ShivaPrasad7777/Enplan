@@ -1,0 +1,10 @@
+{
+  "tableName": "authentication_configuration",
+  "csvData": [
+    "_ops|id|AuthenticationType|Description|isConfigure",
+    "n||'Single Sign On'|'Setup access to multiple applications with a single login'|false",
+    "n||'Multi Factor Authentication'|'Setup login security by multiple verification methods, such as passwords and OTPs, to protect against unauthorized access.'|false"
+  ],
+  "hasHeaders": true,
+  "uniqueColumn": "id"
+}
