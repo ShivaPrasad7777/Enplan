@@ -1,0 +1,14 @@
+{
+  "globals": {
+    "ts-jest": {
+      "diagnostics": false,
+      "isolatedModules": true
+    }
+  },
+  "transform": {
+    "^.+\\.[tj]sx?$": "ts-jest"
+  },
+  "collectCoverageFrom": [
+    "<rootDir>/src/components/ProcessGroupBox/ProcessGroupBoxAddPropertyHandlers.ts"
+  ]
+}

@@ -1,0 +1,155 @@
+/* Remove scrolling in MultiSelectField dropdown menu for relationships */
+/* Target the dropdown menu paper - MUI renders it in a portal so we need global selector */
+.form-field__menu-paper {
+  overflow-y: hidden !important;
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar {
+    display: none !important; /* Chrome, Safari, Opera */
+  }
+}
+
+/* Ensure dropdown menu width matches input field width in CreateConnectionModal */
+/* Since MUI renders the menu in a portal, we need to target it globally but scope it to this component */
+/* Custom button styles to match original Dialog buttons */
+.create-connection-panel {
+  /* Ensure FormControl maintains width when fullWidth is false */
+  .relationship-select-wrapper {
+    .form-field {
+      .MuiFormControl-root {
+        width: 350px !important;
+      }
+      
+      /* Keep padding-top: 0px for the label */
+      .form-field__label {
+        padding-top: 0px !important;
+      }
+    }
+    
+    /* Keep padding-top: 0px for MUI-generated classes (like css-19n8dai) */
+   
+  }
+
+  // Reset button uses default styling from commons Panel component
+  // No custom overrides needed - using panel__reset-btn from Panel.scss
+  // Reset button uses default styling from commons Panel component
+  // No custom overrides needed - using panel__reset-btn from Panel.scss
+
+  .panel__submit-btn {
+    background-color: #006fe6 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    text-transform: none !important;
+    width: auto !important;
+    padding: 8px 16px !important;
+    min-width: auto !important;
+    order: 1;
+
+    &:hover:not(:disabled) {
+      background-color: #1565c0 !important;
+    }
+
+    &:disabled {
+      background-color: #e0e0e0 !important;
+      color: #9e9e9e !important;
+    }
+  }
+
+  .panel__actions {
+    padding: 0 16px !important;
+    border-top: 1px solid #e8e8e8 !important;
+    gap: 12px !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 46px !important;
+  }
+  
+  // Move cancel button to left, submit button to right
+  .panel__reset-btn {
+    order: -1;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+  }
+
+  .panel__content {
+    padding: 0 !important;
+  }
+
+  .panel__header {
+    padding: 0 16px !important;
+    height: 42px;
+    border-color: rgba(242, 242, 240, 1) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+
+  // Button-based tab navigation styling (matching HorizontalNavBar)
+  .panel-tab-button {
+    color: #333333;
+    font-size: 0.75rem;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    line-height: 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.3s ease-in-out;
+    padding: 8px 12px;
+    position: relative;
+    background: none;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    height: 42px;
+
+    &:hover {
+      color: #498eee;
+    }
+
+    &:focus {
+      outline: 2px solid rgba(0, 111, 230, 1);
+      outline-offset: 2px;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    &.active {
+      color: #006fe6;
+      font-weight: 400;
+
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: -1px; /* Position at bottom of border */
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: #006fe6;
+      }
+    }
+  }
+}
+
+// Ensure tooltips appear above blur screen and panel
+// MUI Tooltips are rendered in a portal at body level, so we need a global rule
+// Scoped to only when panel is open to avoid affecting other tooltips
+body.panel-open {
+  .MuiTooltip-popper {
+    z-index: 10000 !important; // Above panel (9999) and backdrop (9998)
+  }
+  
+  .MuiTooltip-tooltip {
+    z-index: 10000 !important; // Above panel (9999) and backdrop (9998)
+  }
+}
+

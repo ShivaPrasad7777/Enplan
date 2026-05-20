@@ -1,0 +1,173 @@
+/* Overrides to remove AG Grid row hover tint and alternating row backgrounds
+  Scoped to ag-theme-alpine to avoid affecting other components. */
+
+/* Disable AG Grid hover background on rows and cells with maximum specificity */
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-hover,
+.ag-theme-alpine .ag-root-wrapper .ag-row:hover,
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-hover .ag-cell,
+.ag-theme-alpine .ag-root-wrapper .ag-row:hover .ag-cell,
+.ag-theme-alpine .ag-row.ag-row-hover,
+.ag-theme-alpine .ag-row:hover,
+.ag-theme-alpine .ag-row.ag-row-hover .ag-cell,
+.ag-theme-alpine .ag-row:hover .ag-cell {
+  background-color: #ffffff !important;
+}
+
+/* Remove alternate-row (striping) background */
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-odd,
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-even,
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-alt,
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-alt .ag-cell,
+.ag-theme-alpine .ag-row.ag-row-odd,
+.ag-theme-alpine .ag-row.ag-row-even,
+.ag-theme-alpine .ag-row.ag-row-alt,
+.ag-theme-alpine .ag-row.ag-row-alt .ag-cell {
+  background-color: #ffffff !important;
+}
+
+/* Ensure consistent white background for all rows */
+.ag-theme-alpine .ag-root-wrapper .ag-row,
+.ag-theme-alpine .ag-row {
+  background-color: #ffffff !important;
+}
+
+/* Ensure individual cells inherit the row background set via getRowStyle */
+.ag-theme-alpine .ag-root-wrapper .ag-cell,
+.ag-theme-alpine .ag-cell {
+  background-color: #ffffff !important;
+}
+
+/* Remove focus/active background variations */
+.ag-theme-alpine .ag-root-wrapper .ag-row-focus,
+.ag-theme-alpine .ag-root-wrapper .ag-row:focus,
+.ag-theme-alpine .ag-row-focus,
+.ag-theme-alpine .ag-row:focus {
+  background-color: #ffffff !important;
+}
+
+/* Fallback generic rule in case AG Grid applies global hover classes */
+.ag-row-hover,
+.ag-row:hover {
+  background-color: #ffffff !important;
+}
+
+/* Disable pointer events transition effects that might cause visual changes */
+.ag-theme-alpine .ag-row {
+  transition: none !important;
+}
+
+/* Override any inline styles AG Grid might apply */
+.ag-theme-alpine .ag-row[style*="background"] {
+  background-color: #ffffff !important;
+}
+
+/* Allow Type column cells marked as dependent-master-cell to show custom background */
+.ag-theme-alpine .ag-cell.dependent-master-cell {
+  background-color: #FAEEE8 !important;
+}
+
+/* Ensure dependent-master-cell keeps its custom background even when the row is hovered */
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-hover .ag-cell.dependent-master-cell,
+.ag-theme-alpine .ag-root-wrapper .ag-row:hover .ag-cell.dependent-master-cell,
+.ag-theme-alpine .ag-row.ag-row-hover .ag-cell.dependent-master-cell,
+.ag-theme-alpine .ag-row:hover .ag-cell.dependent-master-cell,
+.ag-cell.dependent-master-cell:focus,
+.ag-cell.dependent-master-cell:active {
+  background-color: #FAEEE8 !important;
+}
+/* Custom header component with Tuning icon - Scoped to Master module only */
+/* Hide the default AG Grid sort icons when using custom header component */
+.ag-theme-alpine .ag-header-cell .ag-header-icon {
+  display: none !important;
+}
+
+/* Ensure custom header component takes full width and height */
+.ag-theme-alpine .ag-header-cell-comp-wrapper {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Ensure custom header React component container fills the space */
+.ag-theme-alpine .ag-header-cell-comp-wrapper .ag-react-container {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Ensure the ag-cell-label-container and ag-header-cell-label fill their parent */
+.ag-theme-alpine .ag-header-cell .ag-cell-label-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.ag-theme-alpine .ag-header-cell .ag-header-cell-label {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Style the header text to match EntityList appearance */
+.ag-theme-alpine .ag-header-cell .ag-header-cell-text {
+  font-size: 12.804px !important;
+  font-weight: 600 !important;
+  color: #818586 !important;
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+/* First data column cell background (light yellow) */
+.ag-theme-alpine .ag-cell.first-data-cell {
+  background-color: #FFF7D6 !important;
+}
+
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-hover .ag-cell.first-data-cell,
+.ag-theme-alpine .ag-root-wrapper .ag-row:hover .ag-cell.first-data-cell,
+.ag-theme-alpine .ag-row.ag-row-hover .ag-cell.first-data-cell,
+.ag-theme-alpine .ag-row:hover .ag-cell.first-data-cell,
+.ag-cell.first-data-cell:focus,
+.ag-cell.first-data-cell:active {
+  background-color: #FFF7D6 !important;
+}
+
+/* Disable hover/focus visual effects for disabled buttons in Master Group Page
+   Scoped here so we don't change the shared ButtonComposer component. This
+   targets common cases: native disabled buttons rendered inside AG Grid
+   cells and the ButtonComposer mock/test wrapper used in this module. */
+.ag-theme-alpine .ag-cell button[disabled],
+[data-testid="button-composer"] button[disabled],
+.ag-theme-alpine .ag-cell [role="button"][aria-disabled="true"] {
+  pointer-events: none !important;
+  cursor: default !important;
+  /* Keep visual appearance stable when disabled */
+  background-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1 !important; /* preserve dimming handled elsewhere if desired */
+  color: #9E9E9E !important;
+}
+
+/* Ensure no hover/focus rules apply to disabled buttons */
+.ag-theme-alpine .ag-cell button[disabled]:hover,
+.ag-theme-alpine .ag-cell button[disabled]:active,
+.ag-theme-alpine .ag-cell button[disabled]:focus,
+[data-testid="button-composer"] button[disabled]:hover,
+[data-testid="button-composer"] button[disabled]:active,
+[data-testid="button-composer"] button[disabled]:focus {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Highlight selected unique cell (override broad white !important rules) */
+.ag-theme-alpine .ag-root-wrapper .ag-cell.unique-selected,
+.ag-theme-alpine .ag-cell.unique-selected {
+  background-color: #9dfe41 !important;
+}
+
+.ag-theme-alpine .ag-root-wrapper .ag-row.ag-row-hover .ag-cell.unique-selected,
+.ag-theme-alpine .ag-root-wrapper .ag-row:hover .ag-cell.unique-selected,
+.ag-theme-alpine .ag-row.ag-row-hover .ag-cell.unique-selected,
+.ag-theme-alpine .ag-row:hover .ag-cell.unique-selected,
+.ag-cell.unique-selected:focus,
+.ag-cell.unique-selected:active {
+  background-color: #9dfe41 !important;
+}

@@ -1,0 +1,180 @@
+/* Overlay and Z-index Management for Panel Overlap Prevention */
+
+/* Ensure processor cards stay below the panel */
+.process-group-box {
+    position: relative;
+    z-index: 10;
+}
+
+.process-group-box:hover {
+    z-index: 11;
+}
+
+.process-group-box.dragging {
+    z-index: 12;
+}
+
+/* Grid container base layer */
+.grid-container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Backdrop for panel - blocks interaction with cards */
+.reusable-panel-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+    pointer-events: auto;
+    z-index: 999;
+}
+
+/* Panel itself - always on top */
+.reusable-panel-wrapper .reusable-panel-inner.panel {
+    z-index: 1001 !important;
+}
+
+/* When panel is open, block interaction with cards and lower overlays */
+body.panel-open {
+    /* Disable processor cards */
+    .process-group-box {
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    /* Lower MUI overlays, but exclude dropdowns/menus from panels */
+    .MuiTooltip-popper,
+    .MuiTooltip-tooltip,
+    .MuiModal-root,
+    .MuiDrawer-root {
+        z-index: 500 !important;
+        pointer-events: none;
+    }
+    
+    /* Ensure dropdowns/menus inside panels appear above the panel */
+    .reusable-panel-wrapper .MuiMenu-root,
+    .reusable-panel-wrapper .MuiMenu-paper,
+    .reusable-panel-wrapper .MuiPopover-root,
+    .reusable-panel-wrapper .MuiPopover-paper,
+    .reusable-panel-wrapper .MuiSelect-menu,
+    .reusable-panel-wrapper .form-field__menu-paper {
+        z-index: 10002 !important; /* Higher than panel (9999 or 1001) */
+        pointer-events: auto !important;
+    }
+
+    /* Ensure backdrop is above cards but below panel */
+    .reusable-panel-backdrop {
+        z-index: 999 !important;
+        pointer-events: auto !important;
+    }
+
+    /* Ensure panel is on top */
+    .reusable-panel-wrapper .reusable-panel-inner.panel {
+        z-index: 1001 !important;
+        pointer-events: auto !important;
+    }
+}
+
+/* Custom classes if needed */
+body.panel-open .processor-tooltip,
+body.panel-open .processor-stats-card,
+body.panel-open .custom-tooltip-root {
+    z-index: 500 !important;
+    pointer-events: none;
+}
+
+/* Navigation should always be accessible */
+.MuiAppBar-root,
+.navigation-bar,
+[role="navigation"] {
+    z-index: 100 !important;
+    pointer-events: auto !important;
+}
+
+/* Footer should be accessible */
+footer,
+[class*="footer"],
+.Footer {
+    z-index: 50 !important;
+    pointer-events: auto !important;
+}
+
+/* Tabs indicator should be visible */
+.reusable-panel-wrapper .MuiTabs-indicator {
+    z-index: 1002 !important;
+}
+
+/* Ensure dropdowns/menus from form fields appear above panels */
+body.panel-open .MuiMenu-root,
+body.panel-open .MuiMenu-paper,
+body.panel-open .MuiPopover-root[role="presentation"],
+body.panel-open .MuiPopover-paper,
+body.panel-open .MuiSelect-menu,
+body.panel-open .form-field__menu-paper {
+    z-index: 10002 !important; /* Higher than panel (9999 or 1001) */
+    pointer-events: auto !important;
+}
+
+/* Ensure interactive controls inside panels and the grid show pointer cursor */
+.reusable-panel-wrapper button,
+.reusable-panel-wrapper [role="button"],
+.reusable-panel-wrapper .MuiButtonBase-root,
+.reusable-panel-wrapper .MuiSelect-root,
+.reusable-panel-wrapper .MuiSelect-select,
+.reusable-panel-wrapper select,
+.reusable-panel-wrapper .value-dropdown-popover .MuiMenuItem-root,
+.ag-theme-alpine .ag-cell button,
+.ag-theme-alpine .ag-cell [role="button"] {
+    cursor: pointer !important;
+}
+
+/* Inputs and textareas should show text cursor */
+.reusable-panel-wrapper input:not([type="checkbox"]),
+.reusable-panel-wrapper textarea,
+.reusable-panel-wrapper .MuiInputBase-input:not(.MuiCheckbox-input):not(.PrivateSwitchBase-input):not(.MuiSwitchBase-input) {
+    cursor: text !important;
+}
+
+/* Checkboxes should always show pointer cursor
+   This ensures the hand cursor appears when hovering over checkboxes,
+   not the text/I-beam cursor that normally appears in text fields */
+.reusable-panel-wrapper .MuiCheckbox-root,
+.reusable-panel-wrapper .MuiCheckbox-root *,
+.reusable-panel-wrapper .custom-checkbox-icon,
+.reusable-panel-wrapper .custom-checkbox-icon *,
+.reusable-panel-wrapper input[type="checkbox"] {
+    cursor: pointer !important;
+}
+
+/* FormControlLabel (checkbox labels) should also show pointer cursor
+   This provides visual feedback that the label text is clickable,
+   and enforces standard checkbox UX where clicking the label toggles the checkbox */
+.reusable-panel-wrapper .MuiFormControlLabel-root,
+.reusable-panel-wrapper .MuiFormControlLabel-label {
+    cursor: pointer !important;
+    user-select: none !important; /* Prevent text selection when clicking */
+}
+
+/* Disabled elements should keep default cursor */
+.reusable-panel-wrapper .Mui-disabled,
+.reusable-panel-wrapper [aria-disabled="true"] {
+    cursor: default !important;
+}
+
+/* Force pointer cursor for MUI Select components (override MUI/text cursor rules) */
+/* Use very specific selectors and !important to override inline/scoped styles */
+.MuiSelect-select.MuiSelect-outlined.MuiInputBase-input,
+.MuiSelect-select.MuiSelect-outlined,
+.MuiInputBase-root > .MuiSelect-select,
+.reusable-panel-wrapper .MuiSelect-select.MuiInputBase-input {
+    cursor: pointer !important;
+}
+
+/* Ensure MUI Menu roots appear above custom popovers/panels application-wide.
+   This mirrors the Edit Processor panel behavior without changing common-app. */
+.MuiMenu-root {
+    z-index: 110000 !important;
+}

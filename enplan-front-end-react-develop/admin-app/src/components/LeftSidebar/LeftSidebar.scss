@@ -1,0 +1,474 @@
+/* LeftSidebar.scss */
+.left-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 42px;
+  height: 100vh;
+  background-color: rgba(251, 251, 251, 1);
+  border-right: 1px solid rgba(242, 242, 240, 1);
+  z-index: 1100; /* Ensure it's above other content including header */
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+  
+  &--expanded {
+    width: 240px;
+  }
+  
+  &__container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+  }
+  
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 42px;
+    padding: 0;
+  }
+  
+  &__logo {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .left-sidebar--expanded &__logo {
+    width: auto;
+    /* align the logo start with the expanded nav icons */
+    padding-left: 18px;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+
+  &__logo-expanded {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+
+    .logo-letter,
+    .logo-mark {
+      height: 24px;
+      width: auto;
+      display: block;
+    }
+  }
+  
+  &__close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+    
+    svg {
+      color: rgba(0, 0, 0, 0.54);
+    }
+  }
+  
+  &__divider {
+    width: 42px;
+    height: 1px;
+    background-color: rgba(242, 242, 240, 1);
+    margin: -1px 0 -4px 0;
+    padding: 0;
+  }
+
+  .left-sidebar--expanded &__divider {
+    width: 100%;
+  }
+  
+  &__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px; /* Space between icons */
+    margin-top: 0;
+    padding-top: 10px;
+  }
+
+  .left-sidebar--expanded &__top {
+    align-items: flex-start;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    margin-bottom: 7px;
+  }
+
+  .left-sidebar--expanded &__bottom {
+    align-items: flex-start;
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 8px;
+  }
+  
+  &__nav-item {
+    display: flex;
+    align-items: center;
+    position: relative;
+    
+    svg {
+      color: rgba(0, 0, 0, 0.54);
+      transition: color 0.2s ease;
+    }
+    
+    &--active {
+      svg {
+        color: rgba(0, 111, 230, 1);
+      }
+    }
+  }
+  
+  &__icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative; /* make tooltip position relative to the icon (centers arrow on icon) */
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: rgba(232, 241, 254, 1);
+    }
+
+    &--disabled {
+      // Prevent hover background for disabled icon containers
+      &:hover {
+        background-color: transparent;
+        cursor: default;
+      }
+    }
+
+    &--expanded {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 0 10px;
+      cursor: pointer; /* Make entire expanded container appear clickable */
+      
+      &:hover:not(&--disabled) {
+        background-color: rgba(232, 241, 254, 1);
+      }
+    }
+  }
+
+  &__nav-label {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.87);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer; /* Make text appear clickable */
+    flex: 1; /* Take up remaining space to make entire row clickable */
+    
+    .left-sidebar__icon-container--expanded:hover & {
+      color: rgba(0, 0, 0, 0.87);
+    }
+    
+    .left-sidebar__nav-item--active ~ & {
+      color: rgba(0, 111, 230, 1);
+      font-weight: 500;
+    }
+    
+    .left-sidebar__nav-item--disabled ~ & {
+      color: #BDBDBD;
+      cursor: default;
+    }
+  }
+
+  // Disabled state for individual nav items (icons)
+  .left-sidebar__nav-item--disabled {
+    svg {
+      color: #BDBDBD !important;
+    }
+    // Use default arrow cursor for disabled items while remaining non-clickable
+    cursor: default !important;
+    /* If the icon is an image (Admin uses an <img>), make it look disabled too */
+    img.left-sidebar__admin-icon {
+      filter: grayscale(100%) opacity(0.6);
+    }
+  }
+
+// Make notification icon hover background a circle
+.left-sidebar__notification-container .left-sidebar__icon-container:hover {
+  border-radius: 50%;
+}
+
+.left-sidebar--expanded .left-sidebar__notification-container .left-sidebar__icon-container:hover {
+  border-radius: 6px;
+}
+
+// also support ActionButton structure for notification item
+.left-sidebar__notification-container .left-sidebar__nav-item:hover > span {
+  border-radius: 50%;
+}
+  
+  &__tooltip {
+    position: absolute;
+    /* position tooltip immediately to the right of the icon container
+       (use percentage so it follows the icon width instead of a fixed pixel value) */
+    left: calc(100% + 6px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 5px 10px;
+    background-color: #fff;
+    border: 1px solid #E0E0E0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1001;
+
+    /* left-pointing arrow (matches shared tooltip sizes/colors) */
+    &::before {
+      /* outer stroke of the arrow (matches tooltip border) */
+      content: '';
+      position: absolute;
+      left: -8px; /* outside left edge of tooltip */
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-right: 8px solid #E0E0E0;
+      z-index: 1;
+    }
+
+    &::after {
+      /* inner fill of the arrow (matches tooltip background) */
+      content: '';
+      position: absolute;
+      left: -7px; /* slightly inside the outer stroke */
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-right: 8px solid #fff; /* matches tooltip background */
+      z-index: 2;
+    }
+
+    /* Hidden by default; shown on hover/focus-within of the icon container */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms ease, visibility 120ms ease;
+    pointer-events: none;
+  }
+
+  /* Show tooltip when hovering the icon container or when inner button is focused via keyboard
+     Use :focus-visible on the interactive button so mouse focus (clicks) does not keep the
+     tooltip visible after mouse leaves. This preserves keyboard accessibility while
+     ensuring tooltips don't stick after mouse interactions. */
+  .left-sidebar__icon-container:hover .left-sidebar__tooltip,
+  .left-sidebar__nav-item:focus-visible + .left-sidebar__tooltip {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  
+  &__notification-container {
+    position: relative;
+    width: 100%;
+  }
+  
+  &__notification-indicator {
+  position: absolute;
+  top: 8px; // Move indicator lower
+  right: 9px; // Move indicator left
+  width: 5px;
+  height: 5px;
+  background-color: red;
+  border-radius: 50%;
+  }
+
+  .left-sidebar--expanded &__notification-indicator {
+    right: auto;
+    left: 20px;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  &__user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    width: 100%;
+  }
+
+  &__profile-icon {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  &__user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__user-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.87);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__user-email {
+    font-size: 10px;
+    color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  &__email-chevron {
+    color: rgba(0, 0, 0, 0.54);
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    
+    svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 12px 12px;
+    gap: 2px;
+    margin-top: 4px;
+  }
+
+  &__company-info {
+    font-size: 8px;
+    color: rgba(0, 0, 0, 0.5);
+    line-height: 1.2;
+    text-align: left;
+    margin: 0;
+  }
+
+  &__legal-links {
+    font-size: 9px;
+    color: rgba(0, 0, 0, 0.5);
+    text-align: left;
+  }
+}
+/* Profile menu customizations to match common kebab/menu */
+.left-sidebar__profile-menu-paper {
+  margin-top: 6px;
+  border-radius: 8px !important;
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.15) !important;
+  padding: 4px 0 !important;
+  min-width: 110px; // reduce width
+  position: relative;
+  overflow: visible; // allow pointer to render outside the paper
+
+  // Arrow pointing to avatar
+  // Outer pointer: create a left-pointing triangle outside the menu at bottom-left
+  &::after {
+    content: '';
+    position: absolute;
+    left: -8px; // place outside the left edge
+    bottom: 8px; // align near bottom edge of menu (reduced for smaller menu)
+    width: 0;
+    height: 0;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-right: 7px solid white; // triangle pointing left
+    z-index: 2;
+  }
+
+  // Subtle shadow behind the triangle for depth
+  &::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    bottom: 6px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid rgba(0,0,0,0.06);
+    z-index: 1;
+  }
+
+  .MuiMenuItem-root {
+    background-color: transparent !important; // default: no background
+    color: #5B6061 !important;
+    padding: 4px 10px !important; // further reduce padding to shrink height
+    min-height: 24px !important; // further reduce height
+    font-size: 13px !important;
+
+    &:hover:not(.Mui-disabled) {
+      background-color: rgba(0,0,0,0.04) !important;
+    }
+  }
+
+  // Remove the default vertical padding that MUI applies to the Menu list
+  & .MuiList-root,
+  & .MuiMenu-list {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}
+
+.left-sidebar__nav-item--active .left-sidebar__admin-icon {
+  filter: invert(34%) sepia(99%) saturate(747%) hue-rotate(187deg) brightness(97%) contrast(101%);
+  color: rgb(0, 111, 230);
+}
+
+/* Admin tooltip positioning is handled inline by LocalTooltip; no CSS overrides needed. */
+
+/* Remove accidental pseudo-element arrows on sidebar items/icons */
+.left-sidebar__nav-item::before,
+.left-sidebar__nav-item::after,
+.left-sidebar__icon-container::before,
+.left-sidebar__icon-container::after {
+  content: none !important;
+  display: none !important;
+}

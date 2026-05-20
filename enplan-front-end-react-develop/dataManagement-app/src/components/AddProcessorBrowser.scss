@@ -1,0 +1,419 @@
+// Import AG Grid styles aggressively to ensure they're applied
+// Note: These are also imported in the component file for maximum priority
+
+// Global rule to ALWAYS preserve restricted service icon color - highest priority
+// This ensures the icon color never changes under any circumstances
+.processor-browser,
+.processor-browser * {
+  .restricted-processor-icon,
+  .restricted-processor-icon *,
+  .restricted-processor-icon svg,
+  .restricted-processor-icon svg *,
+  .restricted-processor-icon path,
+  .restricted-processor-icon g,
+  .restricted-processor-icon g *,
+  [class*="restricted-processor-icon"],
+  [class*="restricted-processor-icon"] *,
+  [class*="restricted-processor-icon"] svg,
+  [class*="restricted-processor-icon"] svg *,
+  [class*="restricted-processor-icon"] path {
+    color: #e06666 !important;
+    fill: #e06666 !important;
+    stroke: #e06666 !important;
+  }
+}
+
+// Scope: Disable individual cell hover for AddProcessorBrowser grid
+// Add Processor Browser Panel Styles
+
+/* Panel content override for Add Processor: remove default padding and tighten gap */
+.panel.processor-panel .panel__content {
+  padding: 0 !important;
+  gap: 12px !important;
+}
+
+.processor-browser {    position: relative;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    background-color: #fafafa;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    
+    /* Rely on common-app Panel styles for drawer sizing/positioning; local overrides removed */
+  
+    &__container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: inherit;
+      background-color: #fafafa;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0; // Allow flex children to shrink
+    }
+  
+    // Search Section - positioned below Panel header
+    &__search-section {
+      position: relative;
+      width: 100%;
+      height: 42px;
+      flex-shrink: 0; // Don't shrink the search section
+      background-color: #ffffff;
+      box-sizing: border-box;
+      border-width: 0px;
+      border-bottom: 1px solid rgba(242, 242, 240, 1);
+      z-index: 9;
+    }
+  
+    &__top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      height: 100%;
+      box-sizing: border-box;
+      width: 100%;
+      
+      // Position ListToolbar to the right
+      > :last-child {
+        margin-left: auto;
+      }
+    }
+  
+    &__count {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      color: #5f6368;
+      line-height: 18px;
+      margin: 0;
+    }
+  
+    &__search-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+  
+    &__search-field {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: width 0.3s ease, opacity 0.3s ease;
+      display: flex;
+      align-items: center;
+      
+      &--visible {
+        width: 150px;
+        opacity: 1;
+      }
+    }
+  
+    &__search-separator {
+      width: 1px;
+      height: 16px;
+      background-color: #e0e0e0;
+      margin: 0 4px;
+    }
+  
+    &__search-toggle {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: #6c757d;
+      transition: color 0.2s ease;
+      flex-shrink: 0;
+      
+      &:hover {
+        color: #495057;
+      }
+      
+      &--active {
+        color: rgba(0, 111, 230, 1);
+      }
+      
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+    }
+  
+    // Grid Container - adjusted positioning since we're using Panel's built-in header
+    &__grid-container {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      flex-shrink: 0; // Don't shrink the grid
+      background-color: #ffffff;
+      box-sizing: border-box;
+      overflow: hidden;
+      z-index: 8;
+    }
+  
+    &__grid-wrapper {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    // Force all rows to have white background - override AG Grid odd/even row styling
+    .ag-row,
+    .ag-row-odd,
+    .ag-row-even,
+    .ag-row.ag-row-odd,
+    .ag-row.ag-row-even {
+      background-color: #ffffff !important;
+      
+      .ag-cell,
+      .ag-cell-custom,
+      [role="gridcell"],
+      .ag-cell-wrapper {
+        background-color: #ffffff !important;
+      }
+    }
+
+    // Allow AG Grid default hover for Type column - enable hover on rows
+    // Use AG Grid's default hover color (same as cell hover)
+    .ag-row-hover:not(.processor-row-selected):not([aria-selected="true"]) {
+      // Use AG Grid's CSS variable for hover color (same as cell hover)
+      background-color: var(--ag-row-hover-color, #f5f5f5) !important;
+      
+      .ag-cell,
+      .ag-cell-custom,
+      [role="gridcell"],
+      .ag-cell-wrapper,
+      .ag-cell-wrapper > *,
+      .ag-cell > *,
+      .ag-cell > div {
+        background-color: var(--ag-row-hover-color, #f5f5f5) !important;
+      }
+      
+      // Preserve icon color during hover
+      .restricted-processor-icon,
+      .restricted-processor-icon *,
+      .restricted-processor-icon svg,
+      .restricted-processor-icon svg *,
+      .restricted-processor-icon path,
+      .restricted-processor-icon g,
+      .restricted-processor-icon g * {
+        color: #e06666 !important;
+        fill: #e06666 !important;
+        stroke: #e06666 !important;
+      }
+    }
+    
+    // Ensure Type column cell doesn't block row hover
+    .ag-cell[col-id="type"] {
+      background-color: transparent !important;
+      
+      > div {
+        background-color: transparent !important;
+      }
+    }
+    
+    // When row is hovered, ensure Type column cell also shows hover
+    .ag-row-hover:not(.processor-row-selected):not([aria-selected="true"]) .ag-cell[col-id="type"] {
+      background-color: var(--ag-row-hover-color, #f5f5f5) !important;
+      
+      > div {
+        background-color: var(--ag-row-hover-color, #f5f5f5) !important;
+      }
+    }
+
+    // Type Column Text - Ensure proper truncation with ellipsis
+    // Use high specificity to override any conflicting styles
+    .ag-cell[col-id="type"] .type-column-text,
+    .ag-cell-custom[col-id="type"] .type-column-text,
+    .type-column-text {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      display: block !important;
+      box-sizing: border-box !important;
+      position: relative !important;
+      // Ensure ellipsis appears when text overflows
+      word-break: normal !important;
+      word-wrap: normal !important;
+      // Override any conflicting display properties
+      flex: none !important;
+      // Ensure inline children (highlighted spans) don't break truncation
+      line-height: 1.4 !important;
+      
+      // Make sure all child elements are inline
+      > span,
+      > * {
+        display: inline !important;
+        white-space: nowrap !important;
+      }
+    }
+    
+    // Ensure Type column cell allows truncation
+    // Use high specificity to override AG Grid defaults
+    .ag-cell[col-id="type"],
+    .ag-cell-custom[col-id="type"],
+    [col-id="type"].ag-cell,
+    [col-id="type"].ag-cell-custom {
+      overflow: hidden !important;
+      
+      // Ensure the cell wrapper doesn't prevent truncation
+      > div {
+        overflow: hidden !important;
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 0 !important;
+        min-width: 0 !important;
+      }
+      
+      // Text wrapper should take available space and allow truncation
+      > div > div:first-child,
+      > div > div[key="text-wrapper"] {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      
+      // Icon wrapper should never shrink - always fully visible
+      > div > div:last-child,
+      > div > div[key="icon-wrapper"] {
+        flex-shrink: 0 !important;
+        flex-grow: 0 !important;
+        flex-basis: 16px !important;
+        min-width: 16px !important;
+        width: 16px !important;
+        overflow: visible !important;
+      }
+      
+      // Ensure type-column-text truncates properly
+      .type-column-text {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        display: block !important;
+        
+        // Override any child elements that might prevent truncation
+        > *,
+        > span {
+          overflow: visible !important; // Spans should be visible but parent truncates
+          text-overflow: clip !important;
+          white-space: nowrap !important;
+          display: inline !important;
+        }
+        
+        // Force truncation on the container
+        &::after {
+          content: '';
+          display: none;
+        }
+      }
+    }
+  
+    // Details Panel - adjusted positioning for relative layout
+    &__details {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto; // Take remaining space, can grow and shrink
+      min-height: 80px;
+      background-color: #ffffff;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-top: 1px solid rgba(242, 242, 240, 1);
+      z-index: 7;
+    }
+  
+    &__details-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  
+    &__details-title {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 600;
+      font-size: 12.804px;
+      color: #4A4E52;
+      line-height: 18px;
+      margin: 0;
+    }
+  
+    &__details-desc {
+      // Match table data cell styles exactly
+      font-family: 'InterTight-Regular', 'Inter Tight', sans-serif !important;
+      font-weight: 400 !important;
+      font-size: 12px !important;
+      color: #5F6368 !important;
+      line-height: 18px;
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  
+  }
+
+// Panel button styles matching userManagement
+// Note: panel wrapper overrides removed to use common-app Panel defaults.
+  
+  // AG Grid customizations (scoped to this component)
+  .processor-browser .ag-theme-alpine {
+    // Component-specific: white background for all rows
+    --ag-odd-row-background-color: #ffffff !important;
+    --ag-even-row-background-color: #ffffff !important;
+    --ag-row-hover-color: #f5f5f5 !important;
+    
+    // Force white background for all rows
+    .processor-browser .ag-row,
+    .processor-browser .ag-row-odd,
+    .processor-browser .ag-row-even {
+      background-color: #ffffff !important;
+    }
+    
+    // Only allow row hover when explicitly added by Type column JS
+    .processor-browser .ag-row-hover:not(.processor-row-selected):not([aria-selected="true"]) {
+      background-color: var(--ag-row-hover-color, #f5f5f5) !important;
+  
+      .ag-cell,
+      .ag-cell-wrapper > *,
+      .ag-cell > * {
+        background-color: var(--ag-row-hover-color, #f5f5f5) !important;
+      }
+    }
+  
+    // Component-specific: cell borders
+    .processor-browser .ag-cell {
+      border-right: 1px solid rgba(247, 247, 246, 1) !important;
+    }
+
+    .processor-browser .ag-cell:last-child {
+      border-right: none !important;
+    }
+  
+    // Note: tags wrapping is handled by the column definition (`wrapText` + `autoHeight`).
+    // Removed explicit cell wrapping rules to avoid duplicate/conflicting sizing logic.
+  }
+  
+  // No visual highlighting for selected rows - selection is tracked but not visually displayed
+  

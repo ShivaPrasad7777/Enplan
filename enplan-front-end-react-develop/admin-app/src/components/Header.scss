@@ -1,0 +1,349 @@
+// Header.scss
+.header {
+  position: fixed;
+  left: 42px; // Width of collapsed sidebar
+  top: 0px;
+  height: 42px;
+  background: #fff;
+  box-sizing: border-box;
+  border: 1px solid rgba(242, 242, 240, 1);
+  border-left: 0px;
+  border-radius: 0px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% - 42px); // Adjust for sidebar width
+  z-index: 1000;
+  transition: left 0.3s ease, width 0.3s ease; // Smooth transition when sidebar expands
+
+  &-left {
+    display: flex;
+    align-items: center;
+  }
+
+  &-nav {
+    display: flex;
+  }
+
+  .nav-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-item {
+    margin-left: 12px;
+    position: relative;
+
+    a {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 13px;
+      letter-spacing: normal;
+      color: #333333;
+      text-align: center;
+      line-height: normal;
+      text-transform: none;
+      text-decoration: none;
+      padding: 5px 0;
+      transition: color 0.2s ease;
+    }
+
+    a:hover {
+      color: rgba(0, 111, 230, 1);
+    }
+
+    &.active a {
+      color: rgba(0, 111, 230, 1);
+    }
+
+    /* rely on global underline reset: base position and non-transitioning underline */
+    /* keep per-item pseudo-element inactive; use anchored underline instead */
+    &::after {
+      content: "";
+      display: none;
+    }
+
+    &.active::after {
+      background-color: rgb(0, 111, 230);
+      bottom: -10px;
+    }
+  }
+
+  &-right {
+    display: flex;
+    align-items: center;
+  }
+
+  /* anchored underline that is positioned relative to header container */
+  .header-underline {
+    position: absolute;
+    left: 0;
+    bottom: -0.5px; /* anchored to bottom of header container */
+    height: 2px; /* original thin underline */
+    background-color: rgb(0, 111, 230);
+    width: 0;
+    transform: translateX(0);
+    transition: none;
+    opacity: 0;
+    z-index: 1001;
+    border-radius: 0; /* match original straight edge */
+  }
+
+  &-icons {
+    display: flex;
+    align-items: center;
+  }
+
+  .icon-item {
+    margin-left: 10px;
+    margin-right: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(0, 0, 0, 0.54);
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    transition: background 0.2s, border-radius 0.2s;
+    position: relative;
+    background: none;
+    border: none;
+    padding: 0;
+    outline: none;
+
+    &:hover {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(232, 241, 254, 1);
+    }
+
+    &:focus {
+      outline: 2px solid rgba(0, 111, 230, 1);
+      outline-offset: 2px;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    img {
+      width: 18px;
+      height: 18px;
+      filter: opacity(54%) brightness(0); // Makes SVG images match rgba(0, 0, 0, 0.54)
+    }
+  }
+
+  &-divider {
+    height: 24px;
+    width: 1px;
+    margin-left: 10px;
+    margin-right: 10px;
+    background-color: rgba(242, 242, 240, 1);
+    display: block;
+  }
+
+  &__tooltip {
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    background-color: white;
+    border: 1px solid black;
+    border-radius: 4px;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    color: #333333;
+    white-space: nowrap;
+    z-index: 1002;
+    pointer-events: none;
+  }
+}
+
+/* Embedded global underline reset (moved from common-app/src/styles/underline-reset.scss)
+   This keeps underline rules colocated with the admin Header when running inside the
+   Admin shell so sub-module tabs (tab-item / data-nav-id) have their underlines controlled
+   without a separate shared stylesheet. */
+
+/* Base pseudo-element - use bottom -10px as a neutral default */
+.nav-item::after,
+[data-nav-id]::after,
+.tab-item::after,
+.item::after,
+.tab::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: transparent;
+  opacity: 0;
+  transition: none;
+  pointer-events: none;
+}
+
+/* Hidden until header signals ready */
+.underline-hidden .nav-item::after,
+.underline-hidden [data-nav-id]::after,
+body.underline-hidden .nav-item::after,
+body.underline-hidden [data-nav-id]::after {
+  opacity: 0;
+  background-color: transparent;
+  transition: none;
+}
+
+/* Adjust header when sidebar is expanded */
+body.sidebar-expanded .header {
+  left: 240px; // Width of expanded sidebar
+  width: calc(100% - 240px); // Adjust for expanded sidebar width
+}
+
+/* Reveal active underline immediately when ready */
+.underline-ready .nav-item.active::after,
+.underline-ready [data-nav-id].active::after,
+body.underline-ready .nav-item.active::after,
+body.underline-ready [data-nav-id].active::after {
+  opacity: 1;
+  background-color: rgb(0, 111, 230);
+  transition: none;
+}
+.css-10vp1nj {
+    border-top: 0px !important;
+    border-left: 0px !important;
+  }
+/* Leave bottom control to per-app if necessary (but default is -10px above) */
+.underline-ready [data-nav-id].active::after {
+  /* per-app bottom overrides will be respected if they use !important */
+}
+
+/* ------------------------- */
+/* Micro-frontend nav support */
+/* ------------------------- */
+/* Allow micro-frontends (eg. .horizontal-navbar) to render the same
+   underline pseudo-element without modifying the remote code. This keeps
+   reveal behaviour gated by body.underline-ready and avoids clipping of
+   positioned ::after elements. */
+
+.horizontal-navbar,
+.horizontal-navbar .nav-left,
+.horizontal-navbar .nav-left > * {
+  position: relative;
+  overflow: visible; /* allow ::after underline to render outside item box */
+  z-index: 1001;
+}
+
+.horizontal-navbar [data-nav-id]::after,
+.horizontal-navbar .item::after,
+.horizontal-navbar .tab-item::after,
+.horizontal-navbar .nav-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* leave `bottom` to micro-frontends so they control vertical placement */
+  width: 100%;
+  height: 2px;
+  background-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* Reveal underline when host signals ready (use same gating as other navs) */
+body.underline-ready .horizontal-navbar [data-nav-id].active::after,
+body.underline-ready .horizontal-navbar .item.active::after,
+body.underline-ready .horizontal-navbar .tab-item.active::after,
+body.underline-ready .horizontal-navbar .nav-item.active::after {
+  opacity: 1;
+  background-color: rgb(0, 111, 230);
+  transition: none;
+}
+
+/* Show underline for micro-frontends even if body.underline-ready hasn't been set yet
+   (covers case when user opens a micro-frontend directly). This is intentionally
+   scoped to `.horizontal-navbar` so only micro-frontends are affected. */
+.horizontal-navbar [data-nav-id].active::after,
+.horizontal-navbar .item.active::after,
+.horizontal-navbar .tab-item.active::after,
+.horizontal-navbar .nav-item.active::after {
+  opacity: 1;
+  background-color: rgb(0, 111, 230);
+}
+
+/* Sub-tab bar rendered below main header for Planning Entity Setup */
+.planning-subtabs-below {
+  position: fixed;
+  left: 42px; /* align with header left */
+  top: 42px; /* immediately below the fixed header (height: 42px) */
+  height: 36px;
+  width: calc(100% - 42px);
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  background: #fff;
+  border-bottom: 1px solid rgba(242, 242, 240, 1);
+  z-index: 999;
+}
+
+.planning-subtabs-below .subtab {
+  /* Subtab (base): typography and spacing for planning subtabs shown
+     below the main header. Keeps inline-block layout and establishes
+     `position: relative` so the pseudo-element underline can be positioned
+     per-item. */
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 13px;
+  letter-spacing: normal;
+  color: #333333;
+  text-align: center;
+  line-height: normal;
+  text-transform: none;
+  text-decoration: none;
+  padding: 5px 0 5px 0; /* align baseline with header underline placement */
+  display: inline-block;
+  position: relative; /* needed for ::after underline */
+}
+
+.planning-subtabs-below .subtab.active {
+  /* Active subtab: highlight the tab text with the primary blue color. */
+  color: rgba(0, 111, 230, 1);
+}
+
+.planning-subtabs-below .subtab::after {
+  /* Subtab underline pseudo-element: positioned just above the bar's
+     divider. Hidden by default (transparent + zero opacity); visibility is
+     controlled by gating classes (e.g. `body.underline-ready`) so the host
+     can reveal underlines in a coordinated way. */
+  content: "";
+  position: absolute;
+  bottom: -5px; /* place highlighter right above the divider line */
+  left: 0;
+  width: 100%;
+  height: 2px; /* slightly thicker to match header emphasis */
+  background-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.underline-ready .planning-subtabs-below .subtab.active::after {
+  /* Reveal the subtab underline when the host page signals readiness
+     (prevents flicker and allows a coordinated reveal across navs). */
+  opacity: 1;
+  background-color: rgb(0, 111, 230);
+}
+
+/* Fallback to show underline even when .underline-ready not set */
+.planning-subtabs-below .subtab.active::after {
+  /* Fallback: ensure active subtab shows an underline even when the
+     `.underline-ready` gating class hasn't been applied (keeps micro
+     frontends usable when opened directly). */
+  opacity: 1;
+  background-color: rgb(0, 111, 230);
+}

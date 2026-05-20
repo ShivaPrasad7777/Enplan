@@ -1,0 +1,285 @@
+// Panel Styles - Reusable slide-in panel from right
+$primary-color: #006FE6;
+$text-secondary: #5F6368;
+$text-primary: #4A4E52;
+$border-color: #F2F2F0;
+$default-text-color: #B4B7BA;
+$error-color: #D32F2F;
+ 
+.panel {
+  width: 420px !important;
+  height: 100vh !important;
+  background-color: rgba(255, 255, 255, 1) !important;
+  border: 1px solid rgba(242, 242, 240, 1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: fixed !important;
+  right: -420px !important; // Start off-screen
+  top: 0 !important;
+  z-index: 9999 !important; // Very high z-index to ensure panel is above everything
+  transition: right 0.3s ease-in-out !important; // Smooth slide-in animation
+ 
+  &--open {
+    right: 0 !important; // Slide into view when open
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.2) !important; // Shadow around panel when open
+  }
+ 
+  &__backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: rgba(0, 0, 0, 0.3) !important; // Dark blur matching dataManagement CustomSlider/ProcessGroup
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    z-index: 9998 !important; // Below panel but above all content
+    /*
+      Backdrop covers the entire viewport. It should not force a pointer
+      cursor across non-interactive areas — that causes the hand cursor
+      to persist outside clickable elements (confusing UX). Keep the
+      backdrop visually clickable (it still receives clicks) but use the
+      default arrow cursor; interactive children (close buttons, etc.)
+      continue to set `cursor: pointer` themselves.
+    */
+    cursor: default !important;
+    pointer-events: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    transition: opacity 0.3s ease-in-out !important;
+  }
+
+  &__backdrop--open {
+    opacity: 1 !important;
+  }
+
+  &__backdrop--closing {
+    opacity: 0 !important;
+  }
+ 
+  &__header {
+    width: 420px !important;
+    height: 42px !important;
+    background: inherit !important;
+    background-color: rgba(255, 255, 255, 1) !important;
+    box-sizing: border-box !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: rgba(242, 242, 240, 1) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 16px !important;
+  }
+ 
+  &__title {
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-weight: 600 !important;
+    font-style: normal !important;
+    font-size: 16.596px !important;
+    color: #3C4043 !important;
+    text-align: left !important;
+    margin: 0 !important;
+  }
+ 
+  &__close-icon {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    color: #6c757d !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+ 
+    &:hover {
+      color: #495057 !important;
+      background-color: #f0f0f0 !important;
+    }
+ 
+    .MuiIconButton-root {
+      width: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+    }
+  }
+ 
+  &__content {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+ 
+  &__actions {
+    width: 420px !important;
+    height: 46px !important;
+    background: inherit !important;
+    background-color: rgba(255, 255, 255, 1) !important;
+    box-sizing: border-box !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: rgba(242, 242, 240, 1) !important;
+    border-radius: 0px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 16px !important; // Match header padding to align with title
+  }
+ 
+  &__reset-btn {
+    width: auto !important;
+    height: 30px !important; // Match submit button height
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-weight: 500 !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    /* color handled by shared button utilities */
+    text-align: center !important;
+    line-height: 1 !important;
+    text-transform: none !important;
+    padding: 0 12px !important;
+    min-width: auto !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 8px !important;
+    transition: background-color 0.2s, color 0.2s !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 0 0 0px !important; // Move a little to the right
+  }
+
+  // Ensure inner ActionButton text span size when ActionButton is used for reset/cancel
+  &__reset-btn > span > span {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+  }
+ 
+  &__submit-btn {
+    width: 62px !important;
+    height: 30px !important;
+    background: inherit !important;
+    background-color: rgba(0, 111, 230, 1) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-weight: 500 !important;
+    font-style: normal !important;
+    font-size: 14px !important;
+    color: white !important;
+    text-align: center !important;
+    text-transform: none !important;
+    min-width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+    
+    // Ensure the button content (span) is also centered
+    & > span {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 100% !important;
+      text-align: center !important;
+      line-height: 1 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    // Override inner ActionButton text span size when ActionButton is used
+    & > span > span {
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      line-height: 1 !important;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: #0056B3 !important;
+    }
+
+    &:disabled {
+      background-color: #E0E0E0 !important;
+      color: #9E9E9E !important;
+    }
+  }
+}
+ 
+// Animation keyframes
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+ 
+// Responsive adjustments
+@media (max-width: 768px) {
+  .panel {
+    width: 100vw !important;
+    right: -100vw !important;
+ 
+    &--open {
+      right: 0 !important;
+    }
+ 
+    &__header {
+      width: 100% !important;
+    }
+ 
+    &__actions {
+      width: 100% !important;
+    }
+  }
+}
+/* More specific selectors to override existing panel button rules (MUI / earlier styles) */
+/* panel-specific .btn-primary.btn-text rules are handled below for MUI roots */
+
+/* Target MUI Button root and inner elements when our utility classes are present */
+.panel button.btn-primary.btn-text,
+.panel .btn-primary.btn-text.MuiButton-root {
+  background: transparent !important;
+  color: var(--color-epic-blue, #006fe6) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.panel button.btn-primary.btn-text:hover,
+.panel .btn-primary.btn-text.MuiButton-root:hover,
+.panel button.btn-primary.btn-text.MuiButton-root:hover {
+  background: #d2e4fd !important;
+}
+
+.panel button.btn-primary.btn-text:active,
+.panel .btn-primary.btn-text.MuiButton-root:active {
+  background: var(--color-epic-blue-lighter, #78acf4) !important;
+}
+
+.panel button.btn-primary.btn-text[disabled],
+.panel .btn-primary.btn-text.MuiButton-root.Mui-disabled,
+.panel .btn-primary.btn-text.MuiButton-root[disabled] {
+  background: transparent !important;
+  color: var(--color-epic-blue-lighter, #78acf4) !important;
+  cursor: not-allowed !important;
+}
+
+/* Ensure inner span/text inherits color and alignment */
+.panel .btn-primary.btn-text > span,
+.panel .btn-primary.btn-text .MuiButton-label,
+.panel .btn-primary.btn-text .MuiButton-startIcon {
+  color: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}

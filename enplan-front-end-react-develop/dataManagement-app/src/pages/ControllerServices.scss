@@ -1,0 +1,263 @@
+// ControllerServices component styles
+.controller-services {
+  
+  // Back button container to remove thin line
+  &__back-button {
+    // Ensure no border artifacts
+    &::before,
+    &::after {
+      display: none !important;
+    }
+    
+    // Match table icon hover styles
+    border-radius: 3px !important;
+    transition: background-color 0.1s ease !important;
+    
+    &:hover {
+      background-color: #e0e0e0 !important;
+      border-radius: 3px !important;
+    }
+  }
+
+  // AgGridShell fallback loading container
+  &__loading-fallback {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    width: 100%;
+  }
+
+  // Add controller service button
+  &__add-button {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    background-color: rgba(0, 111, 230, 1);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    outline: none;
+    filter: drop-shadow(0px 1px 1px rgba(16, 24, 40, 0.050980392156862744));
+
+    &:hover:not(:disabled) {
+      background-color: rgba(0, 81, 171, 1);
+    }
+
+    &:active:not(:disabled) {
+      filter: none;
+    }
+
+    &:disabled {
+      background-color: rgba(120, 172, 244, 1);
+      cursor: not-allowed;
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    // SVG icon inside add button
+    svg {
+      color: #FFFFFF;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+      transform-origin: center;
+      /* Increase perceived weight slightly */
+      transform: scale(1.15);
+      display: block;
+    }
+  }
+
+  // Grid wrapper container
+  &__grid-wrapper {
+    height: calc(100vh - 100px);
+    min-height: 400px;
+    padding-bottom: 42px; 
+    box-sizing: border-box;
+  }
+
+  // Error boundary fallback
+  &__error-boundary {
+    padding: 20px;
+    color: red;
+  }
+
+  // Footer overlay
+  &__footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 10000; // Higher z-index to overlap main footer
+    box-sizing: border-box;
+
+    // Footer content box
+    &-content {
+      height: 42px;
+      width: 100%;
+      background-color: rgba(247, 247, 246, 1);
+      border-top: 1px solid rgba(240, 239, 239, 1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 11px;
+      color: #5B6061;
+      font-family: 'InterTight-Regular', 'Inter Tight', sans-serif;
+      font-weight: 600;
+      box-sizing: border-box;
+    }
+
+    // Count section
+    &-count {
+      margin-left: 45px;
+    }
+
+    // Last updated section - with hover animation matching main footer
+    &-updated {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      border-radius: 4px;
+      padding: 1px 2px;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      transform-origin: center;
+      cursor: pointer;
+
+      &:hover {
+        transform: scale(0.95);
+        background-color: #f0f0f0;
+      }
+
+      // Renew icon
+      .renew-icon {
+        color: #5B6061;
+      }
+    }
+  }
+}
+
+// Action buttons in the grid
+.controller-service-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 100%;
+  padding: 2px 0;
+  pointer-events: auto; // Ensure click events work
+  position: relative;
+  z-index: 10; // Ensure buttons are above grid overlay
+
+  // Individual action button
+  &__button {
+    width: 28px;
+    height: 20px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background-color 0.1s ease;
+    pointer-events: auto; // Ensure button clicks work
+    position: relative;
+    z-index: 11; // Ensure button is above container
+
+    &:hover:not(:disabled) {
+      background-color: #e0e0e0;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    // Icon styles
+    svg {
+      color: #6c757d;
+      pointer-events: none; // Prevent icon from blocking button clicks
+    }
+  }
+
+  // Loading spinner in action button
+  &__spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #0f62fe;
+    border-radius: 50%;
+    animation: controller-service-spin 1s linear infinite;
+  }
+}
+
+// Spinner animation
+@keyframes controller-service-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Row styling based on service state
+.controller-service-row {
+  border-bottom: 1px solid rgba(247, 247, 246, 1);
+  
+  &--disabled {
+    background-color: #f5f5f5;
+    opacity: 0.7;
+  }
+
+  &--enabled {
+    background-color: rgba(255, 255, 255, 0);
+  }
+  
+  &--invalid {
+    background-color: #fff6f6; /* light red/pink tint to indicate validation error */
+    border-left: 4px solid #d04545; /* subtle red indicator */
+  }
+}
+
+// Controller Services wrapper - page-specific container
+.controller-services-wrapper {
+  overflow: auto;
+  height: 100%;
+  width: 100%;
+
+  // Type column tooltip pointer-events fix
+  .ag-theme-alpine {
+    // Ensure Type column cell allows tooltips (remove any blocking styles)
+    .ag-cell[col-id="type"] {
+      pointer-events: auto !important;
+
+      // Enable pointer events for tooltip components and AG Grid wrappers.
+      // Structure: .ag-cell > .ag-react-container > CustomTooltip > .allow-tooltip
+      .ag-react-container,
+      .allow-tooltip,
+      *[class*="tooltip"] {
+        pointer-events: auto !important;
+      }
+
+      // Disable pointer events for other content to prevent interference
+      > *:not(.ag-react-container) {
+        pointer-events: none !important;
+      }
+    }
+
+    // Ensure any ellipsis tooltip container can receive pointer events
+    .ag-cell .allow-tooltip,
+    .ag-cell .ag-react-container {
+      pointer-events: auto !important;
+    }
+  }
+}
+
+// Hide main footer when Controller Services view is active
+.controller-services-main-footer {
+  display: none !important;
+}

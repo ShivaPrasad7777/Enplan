@@ -1,0 +1,90 @@
+﻿                                      requestId,
+                                    );
+                                  }
+
+                                  setVerificationProgress(60);
+
+                                  // Simulate verification progress
+                                  const progressInterval = setInterval(() => {
+                                    setVerificationProgress((prev) => {
+                                      if (prev >= 100) {
+                                        clearInterval(progressInterval);
+                                        setVerificationStatus("completed");
+
+                                        // Auto-close modal after completion and call cleanup APIs
+                                        setTimeout(async () => {
+                                          try {
+                                            console.log(
+                                              "Verification completed, starting cleanup...",
+                                            );
+                                            console.log(
+                                              "Using request ID for cleanup:",
+                                              requestId,
+                                            );
+
+                                            // Close the modal first
+                                            setShowVerificationModal(false);
+
+                                            // Call cleanup API if we have a verification request ID
+                                            if (requestId) {
+                                              console.log(
+                                                "Calling delete verification request API with ID:",
+                                                requestId,
+                                              );
+                                              const deleteResponse =
+                                                await nifiApiService.deleteProcessorVerificationRequest(
+                                                  id,
+                                                  requestId,
+                                                );
+                                              console.log(
+                                                "Delete verification response:",
+                                                deleteResponse,
+                                              );
+
+                                              // Store verification results and show them in the verification box
+                                              setVerificationResults(
+                                                deleteResponse,
+                                              );
+                                              setShowVerificationResults(true);
+                                            } else {
+                                              console.warn(
+                                                "No verification request ID available for cleanup",
+                                              );
+                                              // Still show some results even without cleanup
+                                              setVerificationResults({
+                                                message:
+                                                  "Verification completed successfully",
+                                              });
+                                              setShowVerificationResults(true);
+                                            }
+
+                                            // Reset modal state
+                                            setVerificationProgress(0);
+                                            setVerificationStatus("verifying");
+                                            setVerificationRequestId(null);
+                                          } catch (cleanupError) {
+                                            console.error(
+                                              "Failed to cleanup verification:",
+                                              cleanupError,
+                                            );
+                                            // Still show some results even on cleanup error
+                                            setVerificationResults({
+                                              error:
+                                                "Cleanup failed but verification completed",
+                                            });
+                                            setShowVerificationResults(true);
+                                          }
+                                        }, 1000); // Wait 1 second before auto-closing
+
+                                        return 100;
+                                      }
+                                      return prev + 10;
+                                    });
+                                  }, 200);
+                                } catch (error) {
+                                  console.error(
+                                    "Failed to verify processor:",
+                                    error,
+                                  );
+                                  setVerificationStatus("error");
+                                }

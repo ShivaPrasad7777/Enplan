@@ -1,0 +1,13 @@
+# Node and React related
+node_modules/
+dist/
+build/
+coverage/
+.scannerwork/
+
+# VSCode and OS junk
+.vscode/
+.DS_Store
+Thumbs.db
+
+# sonar-project.properties

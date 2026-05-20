@@ -1,0 +1,106 @@
+/* Custom scroll styling for Modules page only */
+
+/* Modules scroll container - hide scrollbars by default, show on hover */
+.modules-scroll-container {
+  /* Reserve space for native vertical scrollbar to avoid layout shift */
+  /* Use transparent scrollbar visuals by default so layout stays stable */
+  scrollbar-width: thin; /* Firefox - reserve thin width */
+  scrollbar-color: transparent transparent; /* transparent thumb + track */
+  -ms-overflow-style: auto; /* IE/Edge - keep space reserved */
+  padding-right: 18px;
+}
+
+/* WebKit browsers: always reserve scrollbar width but keep visuals transparent */
+.modules-scroll-container::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* Transparent thumb/track by default so no visual but space is reserved */
+.modules-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modules-scroll-container::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+
+/* When explicit class added, reveal scrollbars (triggered by hover area) */
+.modules-scroll-container.show-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c0c0c0 #f8f8f8;
+}
+
+.modules-scroll-container.show-scrollbar::-webkit-scrollbar-track {
+  background: #f8f8f8;
+  border-radius: 3px;
+}
+
+.modules-scroll-container.show-scrollbar::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-radius: 3px;
+  border: none;
+}
+
+.modules-scroll-container.show-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a0a0a0;
+}
+
+.modules-scroll-container.show-scrollbar::-webkit-scrollbar-thumb:active {
+  background: #808080;
+}
+
+/* Horizontal scrollbar styling - only shown when needed */
+.modules-horizontal-scroll {
+  /* Custom horizontal scrollbar styling - more subtle */
+  pointer-events: none; /* Prevent interaction with the visual scrollbar */
+}
+
+.modules-horizontal-scroll::-webkit-scrollbar {
+  height: 4px; /* Reduced height */
+}
+
+.modules-horizontal-scroll::-webkit-scrollbar-track {
+  background: #f8f8f8;
+  border-radius: 2px;
+}
+
+.modules-horizontal-scroll::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border-radius: 2px;
+}
+
+.modules-horizontal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9e9e9e;
+}
+
+/* Scoped AG Grid alignment fixes for the country action cell renderer */
+/* Targets only cells that contain the renderer by scoping to the renderer class */
+.ag-cell .country-action-cell,
+.ag-cell-wrapper .country-action-cell {
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  line-height: normal !important; 
+  box-sizing: border-box !important;
+}
+
+/* prevent AG Grid from forcing a short line-height *
+/* This ensures the cell content is vertically centered regardless of AG Grid's internal styles. */
+.country-action-cell {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  line-height: normal !important;
+  vertical-align: middle;
+}
+
+/* Ensure any direct children (like the IconButton wrapper span) stretch and center */
+.country-action-cell > * {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  line-height: normal !important;
+}

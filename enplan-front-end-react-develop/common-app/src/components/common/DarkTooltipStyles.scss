@@ -1,0 +1,83 @@
+/* Keep styling scoped to dark tooltip classes only to avoid overriding global tooltip styles */
+// Tooltip container
+.dark-tooltip {
+  background: #393f44;
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  font-size: 12px;
+  font-weight: 400;
+  padding: 8px 12px;
+  min-width: 120px;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  text-align: left;
+}
+
+.dark-tooltip-title {
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 2px;
+  color: #fff;
+}
+
+.dark-tooltip-desc {
+  font-size: 12px;
+  color: #e0e0e0;
+}
+
+
+// Arrow for top placement
+
+.dark-tooltip-arrow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #393f44;
+  bottom: -8px;
+}
+
+
+
+.dark-tooltip-top .dark-tooltip-arrow {
+  top: auto;
+  bottom: -8px;
+  border-bottom: none;
+  border-top: 8px solid #393f44;
+}
+
+
+.dark-tooltip-bottom .dark-tooltip-arrow {
+  bottom: 100%;
+  top: auto;
+  border-bottom: none;
+  border-top: 8px solid #393f44;
+}
+
+
+.dark-tooltip-left .dark-tooltip-arrow {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  border-top: 8px solid #393f44;
+  border-left: none;
+  border-right: 8px solid transparent;
+}
+
+
+.dark-tooltip-right .dark-tooltip-arrow {
+  right: 100%;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  border-top: 8px solid #393f44;
+  border-right: none;
+  border-left: 8px solid transparent;
+}

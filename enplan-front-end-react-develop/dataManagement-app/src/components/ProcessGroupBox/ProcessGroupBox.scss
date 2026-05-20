@@ -1,0 +1,684 @@
+// Process Group Box Menu Styles
+// Using BEM naming convention for better maintainability
+
+// Force pointer cursor globally on all menu elements and remove ripple
+/* Do not force a pointer globally. Cursor behaviour is controlled per menu item
+   so disabled items retain the default cursor while enabled items show pointer */
+
+// Remove all ripple effects globally
+.MuiTouchRipple-root {
+  display: none !important;
+}
+
+.MuiMenuItem-root {
+  .MuiTouchRipple-root {
+    display: none !important;
+  }
+}
+
+.process-group-menu {
+  &__paper {
+    min-width: 200px;
+    border-radius: 4px !important;
+    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.15) !important;
+    margin-top: 4px;
+    
+    // Hide scrollbar but keep scroll functionality
+    overflow-y: auto !important;
+    scrollbar-width: none !important; // Firefox
+    -ms-overflow-style: none !important; // IE and Edge
+    
+    &::-webkit-scrollbar {
+      display: none !important; // Chrome, Safari, Opera
+    }
+
+    /* don't force cursor for all descendants here */
+  }
+
+  &__list {
+    padding: 4px 0 !important;
+    
+    // Hide scrollbar but keep scroll functionality
+    scrollbar-width: none !important; // Firefox
+    -ms-overflow-style: none !important; // IE and Edge
+    
+    &::-webkit-scrollbar {
+      display: none !important; // Chrome, Safari, Opera
+    }
+
+    /* list children handle cursor individually */
+  }
+
+  &__item {
+    padding: 8px 16px !important;
+    font-size: 13px !important;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    color: #5B6061 !important;
+    min-height: 36px !important;
+    /* default: not interactive cursor unless enabled */
+    cursor: default !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    
+    // Remove ripple effect
+    .MuiTouchRipple-root {
+      display: none !important;
+    }
+
+    // Ensure ActionButton inner content is left-aligned (overrides inline centering)
+    > span {
+      justify-content: flex-start !important;
+      align-items: center !important;
+      text-align: start !important;
+      width: 100% !important;
+    }
+
+    // Ensure the provided text node aligns to start
+    .process-group-menu__text {
+      text-align: start !important;
+      display: block !important;
+      width: 100% !important;
+    }
+    
+    // Explicit disabled state color: match disabled icons used elsewhere
+    &.Mui-disabled, &[aria-disabled="true"] {
+      color: #a0a0a0 !important;
+      cursor: default !important;
+
+      // Force inner ActionButton text to the disabled color
+      .action-button-text {
+        color: #a0a0a0!important;
+      }
+
+      // Force any svg/icon descendants to disabled color
+      svg {
+        color: #a0a0a0 !important;
+      }
+    }
+    
+    /* Hover and pointer only for enabled items */
+    &:not(.Mui-disabled):not([aria-disabled="true"]):hover {
+      background-color: rgba(0, 0, 0, 0.04) !important;
+      cursor: pointer !important;
+    }
+
+    /* Ensure enabled items show pointer by default */
+    &:not(.Mui-disabled):not([aria-disabled="true"]) {
+      cursor: pointer !important;
+    }
+
+    &:active {
+      background-color: rgba(0, 0, 0, 0.08) !important;
+    }
+
+    // Menu item with submenu indicator
+    &--with-submenu {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      /* submenu items follow same enabled/disabled cursor rules */
+      &:not(.Mui-disabled):not([aria-disabled="true"]) {
+        cursor: pointer !important;
+      }
+    }
+
+    // Highlighted menu item (Group item has grey background)
+    &--highlighted {
+      background-color: rgba(0, 0, 0, 0.02) !important;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.06) !important;
+      }
+    }
+  }
+
+  &__icon {
+    min-width: 32px !important;
+    color: #5a5a5a !important;
+    /* icon cursor inherits: enabled items will show pointer via parent */
+    svg {
+      color: #5a5a5a !important;
+    }
+  }
+
+  &__text {
+    margin: 0 !important;
+    
+    .MuiListItemText-primary {
+      font-size: 12px !important;
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      font-weight: 600 !important;
+      color: #5B6061 !important;
+    }
+  }
+
+  &__submenu-icon {
+    margin-left: auto;
+    color: #5a5a5a !important;
+    /* inherit cursor from parent */
+  }
+
+  &__divider {
+    margin: 4px 0 !important;
+    background-color: rgba(0, 0, 0, 0.08) !important;
+    display: none !important; // Hide all dividers
+  }
+}
+
+/* Nudge the three-dots menu button slightly downward for better visual alignment */
+[data-menu-button] {
+  display: flex !important;
+  align-items: center !important;
+  margin-top: -2px !important; /* move the whole button down */
+
+  svg {
+    display: block;
+    transform: translateY(2px);
+    margin-top: -2px !important;
+    /* small downward nudge for the dots */
+  }
+
+  &:hover {
+    background-color: #f5f5f5 !important;
+    border-radius: 2px !important;
+  }
+}
+
+// Ensure menu doesn't interfere with box interactions
+.process-group-box {
+  position: relative;
+}
+
+// Submenu styling - instant appearance, no animation, no effects
+.process-group-submenu {
+  .MuiPaper-root {
+    margin-left: 0px !important;
+    margin-top: -4px !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  // Block all transitions and animations on all elements
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+// Selected state for process group box
+.process-group-box.selected {
+  border: 1px solid #006fe6 !important;
+  box-shadow: 0 0 0 1px #006fe6, 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+}
+
+// Ensure processors stay behind panel backdrop
+// The panel backdrop has z-index 1000000, so processors must be much lower
+// Target processor containers and ensure they're below the backdrop
+.processor-container {
+  position: relative;
+  z-index: 1 !important; // Lower than panel (1300)
+  
+  // Target processor box wrappers
+  .processor-box-wrapper {
+    z-index: 1 !important; // Lower than panel (9999)
+  }
+  
+  // Target ALL direct children (processor Box components) - more specific
+  > *,
+  > div,
+  > .MuiBox-root,
+  > .processor-box-wrapper {
+    z-index: 1 !important; // Lower than panel (9999)
+    position: relative !important;
+  }
+  
+  // Target all nested elements with absolute positioning
+  [style*="position: absolute"],
+  [style*="position:absolute"],
+  [style*="position: relative"],
+  [style*="position:relative"] {
+    z-index: 1 !important; // Lower than panel (9999)
+  }
+  
+  // Override inline z-index styles - be more aggressive
+  [style*="zIndex"],
+  [style*="z-index"],
+  [style*="zIndex: 10"],
+  [style*="z-index: 10"],
+  [style*="zIndex:10"],
+  [style*="z-index:10"],
+  [style*="zIndex: 100"],
+  [style*="z-index: 100"],
+  [style*="zIndex:100"],
+  [style*="z-index:100"],
+  [style*="zIndex: 1000"],
+  [style*="z-index: 1000"],
+  [style*="zIndex:1000"],
+  [style*="z-index:1000"] {
+    z-index: 1 !important; // Force all to be lower than backdrop (1000000)
+  }
+  
+  // Target all process group boxes
+  .process-group-box {
+    z-index: 1 !important;
+    position: relative;
+    
+    // When slider is open, ensure all cards stay below panel
+    &[data-slider-open="true"] {
+      z-index: 0 !important; // All cards below panel when slider is open
+      
+      // Selected card: make it more transparent and disable interactions
+      &[data-selected="true"] {
+        opacity: 0.3 !important;
+        pointer-events: none !important;
+      }
+      
+      // Other cards: keep normal opacity but also below panel
+      &:not([data-selected="true"]) {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+    }
+  }
+  
+  // Target MUI Box components that wrap processors
+  .MuiBox-root {
+    z-index: 1 !important;
+  }
+}
+
+// Direct targeting of processor box wrappers
+.processor-box-wrapper {
+  z-index: 1 !important; // Lower than panel (1300)
+  
+  // When panel is open, ensure it's below
+  .reusable-panel-wrapper[class*="reusable-panel-width"] ~ &,
+  .reusable-panel-wrapper[class*="reusable-panel-width"] + & {
+    z-index: 0 !important;
+  }
+}
+
+// Global rule: ensure panel backdrop always appears above processors
+.reusable-panel-backdrop {
+  z-index: 9998 !important; // Below panel but above all content
+  position: fixed !important;
+}
+
+.panel__backdrop {
+  z-index: 9999 !important; // Below panel but above all content
+}
+
+// Ensure panel itself is above everything
+.panel {
+  z-index: 9999 !important; // Very high z-index to ensure panel is on top
+}
+
+.reusable-panel-wrapper {
+  z-index: 9999 !important; // Very high z-index to ensure panel is on top
+  
+  .reusable-panel-inner.panel {
+    z-index: 9999 !important; // Very high z-index to ensure panel is on top
+  }
+}
+
+// Edit Parameter Panel and Add Property Panel - higher z-index than main processor panel
+.reusable-panel-wrapper.edit-parameter-add-property-panel {
+  z-index: 10000 !important; // Higher than main panel (9999)
+  
+  .reusable-panel-backdrop {
+    z-index: 9999 !important; // Below panel but above main panel
+  }
+  
+  .reusable-panel-inner.panel {
+    z-index: 10000 !important; // Higher than main panel (9999)
+    
+    &.panel--open {
+      z-index: 10000 !important; // Higher than main panel (9999)
+    }
+    
+    // Remove margin from reset button in add property panel
+    .panel__reset-btn {
+      margin: 0 !important;
+    }
+  }
+}
+
+// Ensure value dropdown popover appears above panel
+.value-dropdown-popover,
+.value-dropdown-popover .MuiPopover-root,
+.value-dropdown-popover .MuiPopover-paper,
+.MuiPopover-root.value-dropdown-popover {
+  z-index: 100000 !important; // Much higher than panel (9999) to appear on top
+  pointer-events: auto !important;
+}
+
+/* Ensure popover content receives pointer events and stops propagation */
+.value-dropdown-popover .MuiPopover-paper {
+  pointer-events: auto !important;
+  // Prevent position changes when content inside changes (e.g., textarea expansion)
+  position: fixed !important;
+  transform: none !important;
+  will-change: auto !important;
+  
+  // Ensure all interactive elements inside work
+  input, textarea, button, [role="button"], [role="checkbox"] {
+    pointer-events: auto !important;
+    z-index: 1 !important;
+    position: relative;
+  }
+  
+  // Hide duplicate input element from MUI Checkbox visually but keep it functional
+  // Use screen-reader-only technique: visually hidden but accessible
+  .PrivateSwitchBase-input,
+  .MuiSwitchBase-input {
+    opacity: 0 !important;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border-width: 0 !important;
+    // Keep pointer events enabled so checkbox remains clickable
+    pointer-events: auto !important;
+    // Ensure clicks go to the button wrapper, not the visually hidden input
+    z-index: -1 !important;
+  }
+  
+  // Ensure the checkbox root (button wrapper) is clickable
+  .MuiCheckbox-root {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+}
+
+.value-dropdown-popover .MuiPopover-root {
+  pointer-events: auto !important;
+}
+
+// Completely hide and disable backdrop
+.value-dropdown-popover .MuiBackdrop-root,
+.value-dropdown-popover .MuiPopover-backdrop {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+// Global rule: Force all processor cards to stay below panel backdrop
+// When body has 'panel-open' class, all processor cards should be below panel
+body.panel-open {
+  // Blur ONLY the grid container (process group boxes) - NOT sidebars or navigation
+  .grid-container {
+    filter: blur(4px) !important;
+    -webkit-filter: blur(4px) !important; // Safari support
+  }
+  
+  // Blur processor container - this will blur all processors inside it
+  .processor-container {
+    filter: blur(4px) !important;
+    -webkit-filter: blur(4px) !important; // Safari support
+  }
+  
+  // Explicitly exclude sidebars and navigation from blur
+  // Target specific navigation components
+  .horizontal-nav-bar,
+  .tab-navigation,
+  .tab-navigation-header,
+  .tab-navigation-title,
+  // Exclude any element with nav/sidebar/header in class name
+  [class*="nav"],
+  [class*="sidebar"],
+  [class*="header"],
+  [class*="navigation"],
+  // Exclude footer
+  [class*="footer"],
+  // Exclude MUI AppBar and Toolbar
+  .MuiAppBar-root,
+  .MuiToolbar-root,
+  // Exclude processor browser content from blur rules - rely on processor-browser__container inside the panel
+  .reusable-panel-wrapper .processor-browser__container,
+  .reusable-panel-wrapper .processor-browser__container *,
+  .processor-browser,
+  .processor-browser *,
+  .reusable-panel-wrapper,
+  .reusable-panel-wrapper * {
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+  
+  // Target all processor-related elements with maximum specificity
+  .processor-container,
+  .processor-container .processor-box-wrapper,
+  .processor-container .process-group-box,
+  .processor-box-wrapper,
+  .processor-box-wrapper .process-group-box,
+  .process-group-box,
+  [class*="processor"],
+  [data-box-id],
+  [data-processor-id],
+  [class*="process-group-box"] {
+    z-index: 1 !important; // Force below panel (9999)
+    position: relative !important;
+    pointer-events: none !important;
+  }
+  
+  // Also target MUI Box components that wrap processors
+  .processor-container .MuiBox-root,
+  .processor-box-wrapper .MuiBox-root,
+  .process-group-box.MuiBox-root {
+    z-index: 1 !important;
+    pointer-events: none !important;
+  }
+  
+  // Target nested Box components
+  .processor-container > .MuiBox-root,
+  .processor-box-wrapper > .MuiBox-root {
+    z-index: 1 !important;
+    pointer-events: none !important;
+  }
+}
+
+// Panel width override for Process Group configuration panel (650px instead of default 420px)
+.process-group-config-panel.panel {
+  width: 650px !important;
+  right: -650px !important;
+
+  &.panel--open {
+    right: 0 !important;
+  }
+
+  // Header styling to match panel width
+  .panel__header {
+    width: 650px !important;
+    height: 42px;
+  }
+
+  // Actions footer styling to match panel width
+  .panel__actions {
+    width: 650px !important;
+  }
+}
+
+// Ensure MUI Tabs indicator is visible in ProcessGroupBox configuration panel
+.MuiTabs-indicator {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background-color: #006fe6 !important;
+  height: 2px !important;
+}
+
+// Tab styling to match header navigation behavior
+// Order matters: default states first, then hover states (which have higher specificity)
+
+// Unselected tabs - default gray (base state)
+.process-group-config-tabs .process-group-config-tab:not(.Mui-selected),
+.process-group-config-tabs .MuiTab-root:not(.Mui-selected),
+.reusable-panel-wrapper .process-group-config-tabs .process-group-config-tab:not(.Mui-selected),
+.reusable-panel-wrapper .process-group-config-tabs .MuiTab-root:not(.Mui-selected) {
+  color: #5B6061;
+  font-weight: 400;
+}
+
+// Unselected hover - light blue color matching header tabs (hover has higher specificity)
+.process-group-config-tabs .process-group-config-tab:hover:not(.Mui-selected),
+.process-group-config-tabs .MuiTab-root:hover:not(.Mui-selected),
+.reusable-panel-wrapper .process-group-config-tabs .process-group-config-tab:hover:not(.Mui-selected),
+.reusable-panel-wrapper .process-group-config-tabs .MuiTab-root:hover:not(.Mui-selected) {
+  color: #498eee;
+  font-weight: 400;
+}
+
+// Selected tab: Darker blue (#1e88e5) - same as header tabs
+// Use !important for selected state to override MUI defaults
+.process-group-config-tabs .process-group-config-tab.Mui-selected,
+.process-group-config-tabs .process-group-config-tab.MuiButtonBase-root.Mui-selected,
+.process-group-config-tabs .process-group-config-tab.MuiTab-root.Mui-selected,
+.process-group-config-tabs .process-group-config-tab.MuiButtonBase-root.MuiTab-root.Mui-selected,
+.process-group-config-tabs .MuiTab-root.Mui-selected,
+.process-group-config-tabs .MuiButtonBase-root.MuiTab-root.Mui-selected,
+.reusable-panel-wrapper .process-group-config-tabs .process-group-config-tab.Mui-selected,
+.reusable-panel-wrapper .process-group-config-tabs .MuiTab-root.Mui-selected,
+.reusable-panel-wrapper .process-group-config-tabs .MuiButtonBase-root.MuiTab-root.Mui-selected {
+  color:  #1e88e5!important;
+  font-weight: 600 !important;
+}
+
+// Selected + hover - keep darker blue (hover on selected has highest specificity)
+.process-group-config-tabs .process-group-config-tab.Mui-selected:hover,
+.process-group-config-tabs .process-group-config-tab.MuiButtonBase-root.Mui-selected:hover,
+.process-group-config-tabs .process-group-config-tab.MuiTab-root.Mui-selected:hover,
+.process-group-config-tabs .MuiTab-root.Mui-selected:hover,
+.process-group-config-tabs .MuiButtonBase-root.MuiTab-root.Mui-selected:hover,
+.reusable-panel-wrapper .process-group-config-tabs .process-group-config-tab.Mui-selected:hover,
+.reusable-panel-wrapper .process-group-config-tabs .MuiTab-root.Mui-selected:hover,
+.reusable-panel-wrapper .process-group-config-tabs .MuiButtonBase-root.MuiTab-root.Mui-selected:hover {
+  color: #1e88e5 !important;
+  font-weight: 600 !important;
+}
+
+// Statistics Section with same background color as icons row (rgba(250, 250, 249, 1))
+// Target the Box that contains StatRow components (Statistics Section)
+// Statistics Section - Direct style overrides are handled below
+
+// Fill Statistics Section with blue color (#1976d2) to match primary theme
+// Override the white background in Statistics Section with blue color
+// Using maximum specificity with inline style attribute selector
+.process-group-box > .MuiBox-root[style*="padding: 6px 12px"]:not([data-menu-container]):not([data-processor-header]) {
+  background-color: #006fe6 !important;
+}
+
+// Additional override for Statistics Section - target by following StatRow components
+.process-group-box .MuiBox-root:has(> .MuiBox-root[style*="marginBottom"]) {
+  background-color: #006fe6 !important;
+}
+
+// Most aggressive override - target all Boxes with white background that contain StatRow
+.process-group-box > .MuiBox-root:not([data-menu-container]):not([data-processor-header])[style*="background-color"] {
+  background-color: #006fe6 !important;
+}
+
+// Force blue background on Statistics Section using attribute selector
+.process-group-box > div[style*="padding: 6px 12px"]:not([data-menu-container]) {
+  background-color: #006fe6 !important;
+}
+
+// Button-based tab navigation styling (matching HorizontalNavBar)
+.panel-tab-button {
+  color: #333333;
+  font-weight: 400;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  line-height: 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.3s ease-in-out;
+  padding: 8px 12px;
+  position: relative;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  height: 42px;
+
+  &:hover {
+    color: #498eee;
+  }
+
+  &:focus {
+    outline: 2px solid rgba(0, 111, 230, 1);
+    outline-offset: 2px;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  &.active {
+    color: #006fe6;
+    font-weight: 400;
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -1px; /* Position at bottom of border */
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: #006fe6;
+    }
+  }
+}
+
+/* Ensure AG Grid wrapper inside properties table uses the exact width used by the wrapper Box */
+.process-group-properties-table {
+  .ag-root-wrapper,
+  .ag-root,
+  .ag-root-wrapper-body {
+    width: 314px !important;
+    max-width: 314px !important;
+  }
+
+  /* Align internal header / center containers to the same width to avoid internal layout mismatches */
+  .ag-header-container,
+  .ag-center-cols-container {
+    width: 314px !important;
+    max-width: 314px !important;
+  }
+}
+
+/* Verification panel sizing: make the verification column a fixed panel */
+.process-group-verification {
+  width: 290px !important;
+  height: 600px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  flex-shrink: 0 !important;
+
+  /* Target the inner Box (MUI Box renders as div) to fill the panel */
+  > .MuiBox-root,
+  > div {
+    padding: 16px !important;
+    background-color: #ffffff !important;
+    border: 1px solid #E0E0E0 !important;
+    border-radius: 8px !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+  }
+}
+

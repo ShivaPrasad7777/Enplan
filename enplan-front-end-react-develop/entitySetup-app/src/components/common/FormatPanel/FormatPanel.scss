@@ -1,0 +1,148 @@
+// Local variables for this component
+$primary-color: #006FE6;
+$text-secondary: #5F6368;
+$text-primary: #4A4E52;
+$border-color: #F2F2F0;
+$default-text-color: #B4B7BA;
+$preview-bg: #F9F9F9;
+
+/*
+	NOTE: layout, backdrop, header and actions are provided by the shared
+	`Panel` component in `common-app`. This file defines only content-specific
+	styles and a couple of overrides scoped under `.format-panel` so the
+	shared `.panel__reset-btn` / `.panel__submit-btn` get the expected look.
+*/
+
+.format-panel__content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.format-panel__section-title {
+	font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+	font-weight: 600 !important;
+	font-style: normal !important;
+	font-size: 14.58px !important;
+	color: #3c4043 !important;
+	text-align: left !important;
+	line-height: 18px !important;
+	margin-bottom: 16px !important;
+}
+
+.format-panel__radio-group {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 12px !important;
+	align-items: flex-start !important;
+  
+	.MuiFormGroup-root {
+		align-items: flex-start !important;
+	}
+}
+
+.format-panel__radio-item {
+	margin: 0 !important;
+	align-items: flex-start !important;
+  
+	.MuiFormControlLabel-label {
+		margin-left: 8px !important;
+	}
+  
+	.MuiFormControlLabel-root {
+		margin: 0 !important;
+		align-items: flex-start !important;
+	}
+}
+
+.format-panel__radio {
+	display: block;
+}
+
+.format-panel__radio-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.format-panel__radio-text {
+	font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+	font-weight: 400 !important;
+	font-style: normal !important;
+	font-size: 12px !important;
+	color: #5F6368 !important;
+}
+
+.format-panel__default-text {
+	font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+	font-weight: 400 !important;
+	font-style: italic !important;
+	font-size: 12px !important;
+	color: #B4B7BA !important;
+	text-align: left !important;
+	line-height: 18px !important;
+}
+
+.format-panel__preview-section {
+	border-top: 0px dotted rgb(242, 242, 240);
+	background-color: rgba(255, 255, 255, 1);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.format-panel__preview-label {
+	font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+	font-weight: 600 !important;
+	font-style: normal !important;
+	font-size: 12.804px !important;
+	color: #4a4e52 !important;
+	text-align: left !important;
+	line-height: 12px !important;
+}
+
+.format-panel__preview-text {
+	font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+	font-weight: 400 !important;
+	font-style: normal !important;
+	font-size: 12px !important;
+	color: #5F6368 !important;
+	text-align: left !important;
+	line-height: 16px !important;
+}
+
+/* Style the panel action buttons that the shared `Panel` renders */
+.format-panel .panel__reset-btn {
+	left: -2px !important;
+	top: -1px !important;
+	width: 79px !important;
+	height: 30px !important;
+	color: #006FE6 !important;
+	text-align: left !important;
+	line-height: 20px !important;
+}
+
+.format-panel .panel__reset-btn:hover {
+	background-color: var(--color-epic-blue-lightest, #d2e4fd) !important;
+	color: #006FE6 !important;
+}
+
+.format-panel .panel__submit-btn {
+	width: 62px !important;
+	height: 30px !important;
+	background-color: transparent !important;
+	color: var(--color-epic-blue, #006fe6) !important;
+	text-align: left !important;
+	line-height: 20px !important;
+}
+
+.format-panel .panel__submit-btn:hover {
+	background-color: var(--color-epic-blue-lightest, #d2e4fd) !important;
+}
+
+@keyframes fadeIn {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+// Note: shared animations (e.g. fadeIn) and global panel blur live in common-app Panel styles.

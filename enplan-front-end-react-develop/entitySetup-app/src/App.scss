@@ -1,0 +1,131 @@
+* {
+
+  margin: 0;
+
+  padding: 0;
+
+  box-sizing: border-box;
+  /* Set the global UI font to ensure consistent typography across the app */
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+}
+ 
+html,
+body {
+
+  margin: 0;
+
+  padding: 0;
+
+  height: 100%;
+
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Keep page-level overflow auto to allow normal scrolling; setting to
+      auto avoids unexpected clipping when panels or overlays are shown. */
+    overflow: auto;
+
+}
+ 
+#root {
+  height: 100vh;
+  /* Ensure the root element can scroll independently while remaining
+     positioned relative for portal/overlay placement. */
+  overflow: auto;
+  position: relative;
+}
+ 
+// Apply consistent font family to common UI elements
+
+button,
+
+input,
+
+select,
+
+textarea,
+
+label,
+
+span,
+
+p,
+
+div,
+
+h1, h2, h3, h4, h5, h6 {
+
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+}
+ 
+// Utility class for forcing font family when needed
+
+.enplan-font {
+
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+
+}
+ 
+// Override for Material UI components
+
+.MuiTypography-root,
+
+.MuiButton-root,
+
+.MuiInputBase-root,
+
+.MuiFormLabel-root,
+
+.MuiMenuItem-root,
+
+.MuiListItem-root,
+
+.MuiFormHelperText-root,
+
+.MuiInputLabel-root,
+
+.MuiFormControlLabel-label {
+
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+
+}
+ 
+/*
+
+  Apply rounded corners to Outlined TextField inputs.
+
+  Prefer the generic selector below (stable). The generated classnames
+
+  you provided are fragile and can change between builds — they are
+
+  included as explicit overrides to match your request.
+
+*/
+
+.MuiFormControl-root.MuiTextField-root .MuiOutlinedInput-root {
+
+  border-radius: 8px;
+
+  width: 100%; /* Changed from 255px to ensure responsiveness */
+
+}
+ 
+/* Explicit (generated) class selectors requested by user — kept for parity */
+
+.css-ri6b5s-MuiFormControl-root-MuiTextField-root .MuiOutlinedInput-root {
+
+  border-radius: 8px;
+
+  width: 100%; /* Changed from 280px to ensure responsiveness */
+
+}
+ 
+.css-17cjygj-MuiFormControl-root-MuiTextField-root .MuiOutlinedInput-root {
+
+  border-radius: 8px;
+
+  width: 100%; /* Changed from 280px to ensure responsiveness */
+
+}
+ 

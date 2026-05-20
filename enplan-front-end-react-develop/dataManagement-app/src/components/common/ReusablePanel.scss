@@ -1,0 +1,34 @@
+/**
+ * ReusablePanel Styles
+ * Minimal overrides: only adjust width-related properties using CSS variables.
+ * This file intentionally avoids altering backdrop, z-index, pointer-events,
+ * animations, or any event-handling behavior controlled by the original Panel.
+ */
+
+.reusable-panel-wrapper {
+  /* Do not change layout, stacking, or pointer-event behavior here. */
+
+  .reusable-panel-inner.panel {
+    /* Only override width and header/actions widths via CSS variable */
+    width: var(--panel-width, 420px) !important;
+
+    .panel__header {
+      width: var(--panel-width, 420px) !important;
+    }
+
+    .panel__actions {
+      width: var(--panel-width, 420px) !important;
+    }
+
+    /* Ensure slide offset aligns with the width variable (width-only override) */
+    right: calc(-1 * var(--panel-width, 420px)) !important;
+
+    &.panel--open {
+      right: 0 !important;
+    }
+  }
+
+  /* Keep this wrapper visually neutral — actual Panel backdrop and z-index
+     remain controlled by the shared Panel implementation. */
+}
+

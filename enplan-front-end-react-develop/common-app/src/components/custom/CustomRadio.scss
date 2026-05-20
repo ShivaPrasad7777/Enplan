@@ -1,0 +1,47 @@
+// Simulated disabled state: force not-allowed cursor
+.custom-radio-wrapper.custom-radio__disabled,
+.custom-radio-wrapper.custom-radio__disabled * {
+  cursor: not-allowed !important;
+  pointer-events: auto !important;
+}
+.custom-radio {
+
+  &__root {
+    width: 18px !important;
+    height: 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    
+    .MuiSvgIcon-root {
+      width: 16px !important;
+      height: 16px !important;
+      border-radius: 50% !important;
+      box-sizing: border-box !important;
+      border: 1px solid #D0D5DD !important; // neutral ring
+      background-color: #FFFFFF !important; // white center
+      color: transparent !important; // hide built-in SVG to avoid inner dot
+    }
+    // Keep hover neutral; avoid outer blue ring
+  }
+
+  &__checked {
+    // Only color the radio icon; do not add outer borders/backgrounds
+    // Selected: blue ring on outer radius, white center
+    
+    .MuiSvgIcon-root {
+      width: 16px !important;
+      height: 16px !important;
+      border-radius: 50% !important;
+      box-sizing: border-box !important;
+      border: 5px solid var(--color-epic-blue-dark, rgb(0, 81, 171)) !important;
+      background-color: #FFFFFF !important;
+      color: transparent !important; // ensure only ring shows (white middle)
+    }
+  }
+
+  &__disabled {
+    opacity: 0.5 !important;
+    background-color: transparent !important;
+  }
+}

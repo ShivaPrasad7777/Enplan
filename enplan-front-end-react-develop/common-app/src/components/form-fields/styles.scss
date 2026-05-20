@@ -1,0 +1,944 @@
+// FormField Component Styles
+$primary-focus-color: #006fe6;
+$error-color: #E23636;
+$border-default: #E0E0E0;
+$border-hover: #BDBDBD;
+$text-secondary: #4A4E52;
+$placeholder-color: #5F6368;
+$disabled-bg: #F5F5F5;
+$descriptive-text-color:#9A9DA1;
+ 
+
+.form-field {
+  // Ensure the default cursor is used for non-interactive areas of the
+  // form-field container. This prevents a lingering `pointer` cursor after
+  // interacting with dropdown menus that render in a portal. Interactive
+  // elements (menu items, buttons, etc.) explicitly set their own cursor
+  // so this rule does not affect them.
+  cursor: default;
+  &__label {
+    color: $text-secondary;
+    font-size: 12.804px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+ 
+  &__input {
+    .MuiOutlinedInput-root {
+      width: 100%;
+      height: 30px;
+      border-radius: 8px;
+      background-color: white;
+      font-weight: 500;
+      font-size: 12px;
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      // Override height for TextArea (textarea elements) - fixed 100px height
+      &--textarea {
+        height: 95px !important;
+        min-height: 95px !important;
+        max-height: 95px !important;
+        
+        // Ensure textarea input also maintains fixed height
+        .MuiInputBase-input {
+          height: 95px !important;
+          min-height: 95px !important;
+          max-height: 95px !important;
+          overflow: auto !important; // Enable scrolling
+          
+          // Hide scrollbar while maintaining scroll functionality
+          scrollbar-width: none !important; // Firefox
+          -ms-overflow-style: none !important; // IE and Edge
+          
+          // Webkit browsers (Chrome, Safari, Edge)
+          &::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
+          }
+        }
+      }
+
+      .MuiOutlinedInput-notchedOutline {
+        border-color: $border-default;
+        border-left-color: $border-default;
+        border-width: 1px;
+        border-left-width: 1px;
+        
+        // Reset fieldset defaults when textarea is inside
+        margin: 0;
+        padding: 0;
+        border-style: solid;
+      }
+ 
+      &:hover .MuiOutlinedInput-notchedOutline {
+        border-color: $border-default;
+        border-left-color: $border-default;
+        border-width: 1px;
+      }
+
+      &.Mui-focused .MuiOutlinedInput-notchedOutline {
+        border-color: $primary-focus-color;
+        border-width: 1px;
+        border-left-color: $primary-focus-color;
+      }
+
+      &.Mui-disabled .MuiOutlinedInput-notchedOutline {
+        border-color: $border-default;
+        border-left-color: $border-default;
+        border-width: 1px;
+        background-color: $disabled-bg;
+      }
+ 
+ 
+      &.Mui-error.Mui-focused .MuiOutlinedInput-notchedOutline {
+        border-color: $error-color !important;
+        border-left-color: $error-color !important;
+        border-width: 1px;
+      }
+    }
+
+    // Add border-radius for error state of text fields
+    .MuiOutlinedInput-root.Mui-error {
+      border-radius: 8px !important;
+      
+      .MuiOutlinedInput-notchedOutline {
+        border-top-left-radius: 8px !important;
+        border-bottom-left-radius: 8px !important;
+        border-top-right-radius: 8px !important;
+        border-bottom-right-radius: 8px !important;
+      }
+      
+      // Target the fieldset element specifically
+      fieldset {
+        border-radius: 8px !important;
+      }
+    }
+
+    .MuiInputBase-input {
+      padding: 8px 12px;
+    }
+ 
+    .MuiFormHelperText-root {
+      color: $descriptive-text-color;
+      font-size: 11.24px;
+      margin: 4px 0 0 0;
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 0;
+      line-height: 1.2;
+      font-weight: 600;
+    }
+
+    // Specific styling for clock adornment in time picker fields
+    .clock-adornment {
+      background: transparent !important;
+      border: none !important;
+      margin-right: 0 !important;
+      color: #6c757d !important;
+      // Ensure icon sits nicely inside the input
+      position: relative !important;
+      right: 0 !important;
+      width: 20px !important;
+      height: 20px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      padding: 0 !important;
+    }
+
+    .clock-adornment svg {
+      width: 16px !important;
+      height: 16px !important;
+      display: block !important;
+    }
+
+    // Ensure placeholder is visible even when disabled
+    .Mui-disabled input::placeholder,
+    .Mui-disabled textarea::placeholder {
+      color: $placeholder-color;
+      opacity: 1;
+      -webkit-text-fill-color: $placeholder-color;
+    }
+ 
+    // Force placeholder visibility for disabled fields
+    .Mui-disabled .MuiInputBase-input {
+      color: $placeholder-color !important;
+      -webkit-text-fill-color: $placeholder-color !important;
+    }
+ 
+    // Force text visibility for disabled fields with actual values
+    .Mui-disabled .MuiInputBase-input:not([value=""]) {
+      color: $placeholder-color !important;
+      -webkit-text-fill-color: $placeholder-color !important;
+      opacity: 1 !important;
+    }
+ 
+    // Custom disabled state styling
+    &--disabled {
+      .MuiOutlinedInput-root {
+        background-color: $disabled-bg !important;
+        border-left: 2px solid $error-color !important;
+        border-top-left-radius: 8px !important;
+        border-bottom-left-radius: 8px !important;
+       
+        .MuiOutlinedInput-notchedOutline {
+          border-left: none !important;
+          border-top: 1px solid $border-default !important;
+          border-right: 1px solid $border-default !important;
+          border-bottom: 1px solid $border-default !important;
+        }
+
+        &:hover {
+          border-left: 2px solid $error-color !important;
+         
+          .MuiOutlinedInput-notchedOutline {
+            border-left: none !important;
+            border-top: 1px solid $border-default !important;
+            border-right: 1px solid $border-default !important;
+            border-bottom: 1px solid $border-default !important;
+          }
+        }
+      }
+
+      .MuiInputBase-input {
+        color: $placeholder-color !important;
+      }
+    }
+
+    // Custom readonly state styling (no red border)
+    &--readonly {
+      .MuiOutlinedInput-root {
+        background-color: $disabled-bg !important;
+        border: 1px solid $border-default !important;
+        border-radius: 8px !important;
+       
+        .MuiOutlinedInput-notchedOutline {
+          border: none !important;
+        }
+
+        &:hover {
+          border: 1px solid $border-default !important;
+        }
+      }
+
+      .MuiInputBase-input {
+        color: $text-secondary !important;
+        -webkit-text-fill-color: $placeholder-color !important;
+        opacity: 1 !important;
+        cursor: default !important;
+        background-color: transparent !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+    }
+
+    // OTP-specific: keep disabled inputs visually transparent (avoid greyed-out backgrounds)
+    &.otp-field__input {
+      .MuiOutlinedInput-root.Mui-disabled {
+        background-color: transparent !important;
+      }
+
+      .MuiOutlinedInput-root.Mui-disabled .MuiInputBase-input {
+        color: inherit !important;
+        -webkit-text-fill-color: inherit !important;
+        opacity: 1 !important;
+      }
+
+      // Non-editable boxes should look identical to editable ones (no hover visual change)
+      &.otp-field__noneditable {
+        .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+          border-color: $border-default !important;
+        }
+        // ensure readOnly text color matches editable
+        .MuiInputBase-input[readonly] {
+          color: inherit !important;
+          -webkit-text-fill-color: inherit !important;
+          opacity: 1 !important;
+          cursor: text !important;
+        }
+      }
+    }
+    
+    // Fix for mandatory readonly text fields - ensure red border follows rounded corners
+    &--readonly.form-field--required {
+      .MuiOutlinedInput-root {
+        background-color: $disabled-bg !important;
+        border: 1px solid $border-default !important;
+        border-radius: 8px !important;
+        position: relative;
+        
+        // Use pseudo-element to create red border that follows rounded corners
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: 2px;
+          background-color: $error-color;
+          border-radius: 8px 0 0 8px;
+          z-index: 1;
+        }
+       
+        .MuiOutlinedInput-notchedOutline {
+          border: none !important;
+        }
+
+        &:hover {
+          border: 1px solid $border-default !important;
+        }
+      }
+    }
+  }
+ 
+  &__select {
+    width: 100%;
+    height: 28px;
+    border-radius: 8px !important;
+    background-color: white;
+    font-weight: 500;
+    font-size: 12px;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ 
+    .MuiOutlinedInput-notchedOutline {
+      border-color: $border-default;
+      border-left-color: $border-default;
+      border-left-width: 1px;
+      border-radius: 8px !important;
+    }
+ 
+    &:hover .MuiOutlinedInput-notchedOutline {
+      border-color: $border-default !important;
+      border-left-color: $border-default !important;
+      border-left-width: 1px !important;
+    }
+ 
+    // Override hover when focused to maintain focus styling
+    &.Mui-focused:hover .MuiOutlinedInput-notchedOutline {
+      border-color: $primary-focus-color !important;
+      border-width: 1px !important;
+      border-left-color: $primary-focus-color !important;
+    }
+ 
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: $primary-focus-color !important;
+      border-width: 1px !important;
+      border-left-color: $primary-focus-color !important;
+    }
+ 
+    // Additional selector for higher specificity
+    &.Mui-focused .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+      border-color: $primary-focus-color !important;
+      border-width: 1px !important;
+      border-left-color: $primary-focus-color !important;
+    }
+ 
+    &.Mui-disabled .MuiOutlinedInput-notchedOutline,
+    &.Mui-disabled:hover .MuiOutlinedInput-notchedOutline {
+      border: 1px solid $border-default !important;
+    }
+ 
+    &.Mui-error .MuiOutlinedInput-notchedOutline {
+      border-color: $error-color;
+      border-left-color: $error-color;
+    }
+ 
+    &.Mui-error.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border-color: $error-color;
+      border-width: 1px;
+    }
+ 
+    .MuiSelect-select {
+      padding: 4px 12px;
+      line-height: 22px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      cursor: text;
+      text-align: left !important;
+
+      &.Mui-disabled {
+        color: $placeholder-color;
+        background-color: $disabled-bg;
+      }
+    }
+    
+    .MuiOutlinedInput-root {
+      border-radius: 8px !important;
+      
+      .MuiOutlinedInput-notchedOutline {
+        border-radius: 8px !important;
+      }
+    }
+  }
+ 
+ 
+  &__menu-item {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    line-height: 1.2;
+
+    // Ensures the element is positioned relative to its nearest positioned ancestor for proper alignment and stacking
+    position: relative;
+
+    .MuiListItemText-primary {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 10px;
+    }
+ 
+    // Default state for all non-selected items
+    &:not(.Mui-selected) {
+      border-left: 3px solid transparent;
+      background-color: transparent;
+    }
+
+    // Requirement 4: Selected items - show blue border indicator, no hover/keyboard highlight
+    &.Mui-selected {
+      background-color: transparent !important;
+      border-left: 3px solid $primary-focus-color;
+    }
+ 
+    // Requirement 4: Selected items should NOT show hover highlight
+    &.Mui-selected:hover {
+      background-color: transparent !important;
+      border-left: 3px solid $primary-focus-color; // Keep blue border
+    }
+ 
+    // Requirement 4: Selected items should NOT show keyboard highlight
+    &.Mui-selected.Mui-focusVisible {
+      background-color: transparent !important;
+      border-left: 3px solid $primary-focus-color; // Keep blue border
+    }
+ 
+    // Requirement 1 & 3: Keyboard highlight on non-selected items (only when NOT hovering)
+    // Keyboard navigation (arrow keys) - shows highlight when focused via keyboard
+    &:not(.Mui-selected).Mui-focusVisible:not(:hover) {
+      background-color: #e8e7e7 !important;
+      outline: none;
+    }
+ 
+    // Requirement 1 & 3: Mouse hover highlight on non-selected items
+    // When mouse hovers, this overrides keyboard highlight (higher specificity)
+    &:not(.Mui-selected):hover {
+      background-color: #e8e7e7 !important;
+      border-left: 3px solid transparent;
+    }
+
+    // Requirement 3: When BOTH keyboard focus AND hover are present, hover wins
+    // This ensures keyboard highlight is removed when mouse enters
+    &:not(.Mui-selected).Mui-focusVisible:hover {
+      background-color: #e8e7e7 !important;
+      border-left: 3px solid transparent; // Clear keyboard indicator
+    }
+  }
+
+  // When keyboard interaction is active, suppress hover highlights on non-focused items  
+  &__menu-paper[data-interaction="keyboard"] {
+    .form-field__menu-item:not(.Mui-focusVisible):hover,
+    .form-field__multiselect-menu-item:not(.Mui-focusVisible):hover {
+      background-color: transparent !important;
+      border-left: 3px solid transparent !important;
+    }
+  }
+
+  // Consolidated rules for mouse interaction
+  &__menu-paper[data-interaction="mouse"] {
+    .form-field__menu-item.Mui-focusVisible,
+    .form-field__multiselect-menu-item.Mui-focusVisible {
+      background-color: transparent !important;
+      outline: none !important;
+    }
+  }
+ 
+  &__multiselect-menu-item {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    line-height: 1.2;
+    position: relative;// Ensures the element is positioned relative to its nearest positioned ancestor for proper alignment and stacking
+ 
+    .MuiListItemText-primary {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 10px;
+    }
+
+    // Default state - transparent background
+    background-color: transparent;
+ 
+    // Selected items - no special background (checkbox shows selection)
+    &.Mui-selected {
+      background-color: transparent !important;
+    }
+
+    // Requirement 4: Selected items should NOT show hover highlight
+    &.Mui-selected:hover {
+      background-color: transparent !important;
+    }
+
+    // Requirement 4: Selected items should NOT show keyboard highlight
+    &.Mui-selected.Mui-focusVisible {
+      background-color: transparent !important;
+    }
+ 
+    // Requirement 1 & 3: Keyboard highlight (only when NOT hovering and NOT selected)
+    &:not(.Mui-selected).Mui-focusVisible:not(:hover) {
+      background-color: #f5f5f5 !important;
+    }
+ 
+    // Requirement 1 & 3: Mouse hover highlight on non-selected items
+    &:not(.Mui-selected):hover {
+      background-color: #f5f5f5 !important;
+    }
+
+    // Requirement 3: When BOTH keyboard focus AND hover present, hover wins
+    &:not(.Mui-selected).Mui-focusVisible:hover {
+      background-color: #f5f5f5 !important;
+      outline: none; // Clear keyboard outline
+    }
+ 
+    &:active {
+      // Apply a light gray background color when the element is actively clicked
+      background-color: #f5f5f5 !important;
+    }
+ 
+    &.Mui-selected:active {
+      // Keep the background transparent for selected items when actively clicked
+      background-color: transparent !important;
+    }
+ 
+    .MuiTouchRipple-root {
+      display: none;
+    }
+  }
+
+
+ 
+  &__select-all-item {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: transparent;
+ 
+    .MuiListItemText-primary {
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 10px;
+    }
+ 
+    &:hover {
+      background-color: #f5f5f5 !important;
+    }
+ 
+    &:active {
+      background-color: #f5f5f5 !important;
+    }
+ 
+    &.Mui-selected:active {
+      background-color: #f5f5f5 !important;// Keep active background for selected state to maintain visual feedback when clicking "Select All"
+    }
+ 
+    // Keyboard focus (when navigated via keyboard and NOT hovered)
+    &.Mui-focusVisible:not(:hover) {
+      background-color: #f5f5f5 !important;
+      outline: none !important;
+    }
+
+    &.Mui-focusVisible:hover {
+      background-color: #f5f5f5 !important;
+    }
+ 
+    &.Mui-selected.Mui-focusVisible {
+      background-color: #f5f5f5 !important;
+    }
+ 
+    .MuiTouchRipple-root {
+      display: none;
+    }
+  }
+ 
+  &__close-icon {
+    margin-left: auto;
+    color: #5B6061;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 1;
+    border-radius: 4px;
+    transition: background-color 0.15s ease-in-out;
+ 
+    &:hover {
+      background-color: rgba(242, 242, 240, 1);
+    }
+  }
+ 
+  &__chip {
+    position: relative;
+    background-color: #FFFFFF;
+    border: 1px dashed #E0E0E0;
+    border-radius: 6px;
+    color: #333;
+    height: 18px;
+    padding: 0 4px;
+    cursor: text;
+ 
+    .MuiChip-label {
+      box-sizing: border-box;
+      width: 100%;
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: 10px;
+      color: #5F6368;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-height: 5px;
+      display: inline-block;
+    }
+  }
+ 
+  &__chip-delete-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: #5B6061;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background-color 0.15s ease-in-out;
+ 
+    &:hover {
+      background-color: rgba(242, 242, 240, 1);
+    }
+  }
+ 
+  &__chips-container {
+    margin-top: 8px;
+    width: 100%;
+    min-height: 44px; // Minimum 2 rows: (18px chip + 4px gap) * 2
+    overflow-y: auto;
+    background-color: #FFFFFF;
+    position: relative;
+  }
+
+  &__chips-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+  }
+
+  &__chip-row {
+    display: inline-flex;
+    align-items: center;
+  }
+ 
+  &__error-message {
+    color: $error-color;
+    font-size: 12px;
+    margin-top: 4px;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+ 
+  &__placeholder {
+    color: $placeholder-color;
+    font-size: 12px;
+  }
+ 
+  &__divider {
+    height: 1px;
+    background-color: #EDEDED;
+    margin: 0 8px;
+  }
+}
+ 
+// Required field styles
+.form-field--required {
+  .form-field__input .MuiOutlinedInput-root,
+  .form-field__select,
+  .form-field__multiselect {
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+   
+    .MuiOutlinedInput-notchedOutline {
+      border-left: none !important;
+      border-radius: 8px !important;
+      // Apply the red border using box-shadow on the notched outline
+      box-shadow: inset 2px 0 0 $error-color !important;
+    }
+  }
+ 
+  // Override for disabled fields - remove red border and maintain consistent grey border
+  .form-field__select.Mui-disabled,
+  .form-field__select.Mui-disabled:hover,
+  .form-field__multiselect.Mui-disabled,
+  .form-field__multiselect.Mui-disabled:hover {
+    .MuiOutlinedInput-notchedOutline {
+      border: 1px solid $border-default !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // Override for disabled text fields - use box-shadow for red border indicator
+  .form-field__input--disabled .MuiOutlinedInput-root {
+    border-left: none !important;
+    
+    .MuiOutlinedInput-notchedOutline {
+      border-left: none !important;
+      border-radius: 8px !important;
+      box-shadow: inset 2px 0 0 $error-color !important;
+    }
+
+    &:hover .MuiOutlinedInput-notchedOutline {
+      box-shadow: inset 2px 0 0 $error-color !important;
+    }
+  }
+ 
+  // Remove red border on focused state
+  .form-field__input .MuiOutlinedInput-root.Mui-focused,
+  .form-field__select.Mui-focused,
+  .form-field__multiselect.Mui-focused {
+    .MuiOutlinedInput-notchedOutline {
+      box-shadow: none !important;
+      border-left: 1px solid $primary-focus-color !important;
+    }
+  }
+
+  // Ensure error state takes precedence over focus state for text fields
+  .form-field__input .MuiOutlinedInput-root.Mui-error.Mui-focused {
+    .MuiOutlinedInput-notchedOutline {
+      box-shadow: none !important;
+      border-color: $error-color !important;
+      border-left-color: $error-color !important;
+      border-left-width: 1px !important;
+    }
+  }
+  // Ensure notchedOutline respects parent's rounded left corners for TextField
+  .form-field__input .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+  }
+  
+  // Ensure error state also has proper border-radius for TextField
+  /* Consolidated duplicate: first seen L52, merged here; last occurrence retained to preserve cascade */
+  .form-field__input .MuiOutlinedInput-root.Mui-error {
+    border-radius: 8px !important;
+    
+    .MuiOutlinedInput-notchedOutline {
+      /* merged from L52 */
+      border-color: $error-color;
+      border-left-color: $error-color;
+      /* end merged from L52 */
+      border-top-left-radius: 8px !important;
+      border-bottom-left-radius: 8px !important;
+      border-top-right-radius: 8px !important;
+      border-bottom-right-radius: 8px !important;
+    }
+    
+    // Target the fieldset element specifically
+    fieldset {
+      border-radius: 8px !important;
+    }
+  }
+}
+ 
+// Menu props styles
+.form-field__menu-paper {
+  margin-top: 8px;
+  border-radius: 8px !important;
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.15);
+  
+  // Ensure all dropdown menus have consistent border-radius
+  &, & .MuiPaper-root {
+    border-radius: 8px !important;
+  }
+ 
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+ 
+  &::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+    border-radius: 10px;
+  }
+ 
+  &::-webkit-scrollbar-thumb {
+    background-color: #bdbdbd;
+    border-radius: 10px;
+  }
+ 
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: #9e9e9e;
+  }
+
+    /* Menu paper uses default list item text behavior (do not force breaking)
+      to preserve original long-string display; avoid forcing wrap here. */
+}
+
+// Controlled transition classes to enable smooth opening without initial flicker
+.form-field__menu-paper--no-transition {
+  transition: none !important;
+}
+// Enable transitions after Popper stabilizes placement to allow smooth fade/slide in
+.form-field__menu-paper--with-transition {
+  transition: opacity 160ms ease, transform 160ms ease;
+  will-change: opacity, transform;
+}
+
+/* Truncate long option text to keep menu width equal to the input field */
+.form-field__menu-paper .MuiListItemText-primary {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+// Global rule to ensure all Material-UI dropdown menus have consistent border-radius
+.MuiMenu-paper,
+.MuiPopover-paper,
+.MuiSelect-menu,
+.MuiAutocomplete-paper {
+  border-radius: 8px !important;
+}
+
+/* Ensure dropdown menus render above slide-in panels/drawers across the app. */
+.MuiMenu-paper,
+.MuiPopover-paper,
+.MuiSelect-menu,
+.MuiAutocomplete-paper,
+.form-field__menu-paper,
+[class*="MuiMenu"],
+[class*="MuiPopover"],
+[class*="MuiPopper"] {
+  z-index: 30000 !important;
+}
+
+/* Fix cursor pointer persisting across screen: ensure MUI Select backdrops use default cursor */
+.MuiBackdrop-root,
+.MuiModal-backdrop {
+  cursor: default !important;
+}
+
+// Specific rules for MultiSelectField dropdown
+/* Consolidated duplicate: first seen L276, merged here; last occurrence retained to preserve cascade */
+.form-field__multiselect {
+  /* merged from L276 */
+  width: 100%;
+  height: 28px;
+  border-radius: 8px;
+  background-color: white;
+  font-size: 12px;
+  cursor: text;
+  /* end merged from L276 */
+
+  .MuiSelect-select {
+    /* merged from L325 */
+    cursor: text;
+    /* end merged from L325 */
+    border-radius: 8px !important;
+    padding: 4px 12px; /* keep control padding */
+    font-size: 10px; /* design requested */
+    line-height: 20px; /* control height alignment */
+    display: flex;
+    align-items: center; /* vertically center placeholder and content */
+    height: 100%;
+  }
+  
+  .MuiOutlinedInput-notchedOutline {
+    /* merged from L284 */
+    border-color: $border-default;
+    border-left-color: $border-default;
+    border-left-width: 1px;
+    /* end merged from L284 */
+    border-radius: 8px !important;
+  }
+
+  /* merged from L290 */
+  &:hover .MuiOutlinedInput-notchedOutline {
+    border-color: $border-default !important;
+  }
+  /* end merged from L290 */
+
+  /* merged from L295 */
+  // Override hover when focused to maintain focus styling
+  &.Mui-focused:hover .MuiOutlinedInput-notchedOutline {
+    border-color: $primary-focus-color !important;
+    border-width: 1px !important;
+    border-left-color: $primary-focus-color !important;
+  }
+  /* end merged from L295 */
+
+  /* merged from L301 */
+  &.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-color: $primary-focus-color !important;
+    border-width: 1px !important;
+    border-left-color: $primary-focus-color !important;
+  }
+  /* end merged from L301 */
+
+  /* merged from L308 */
+  // Additional selector for higher specificity
+  &.Mui-focused .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+    border-color: $primary-focus-color !important;
+    border-width: 1px !important;
+    border-left-color: $primary-focus-color !important;
+  }
+  /* end merged from L308 */
+
+  /* merged from L314 */
+  &.Mui-disabled {
+    color: $placeholder-color;
+    background-color: $disabled-bg;
+  }
+  /* end merged from L314 */
+
+  // Disabled state with consistent border
+  &.Mui-disabled .MuiOutlinedInput-notchedOutline,
+  &.Mui-disabled:hover .MuiOutlinedInput-notchedOutline {
+    border: 1px solid $border-default !important;
+  }
+}
+
+// Ensure MultiSelectField dropdown menu has proper border-radius
+.MuiMenu-root .MuiPaper-root,
+.MuiPopover-root .MuiPaper-root {
+  border-radius: 8px !important;
+}
+
+/* Prevent Popper/Menu transform/opacity transitions which can cause
+   a brief visual 'flash' when the menu is repositioned programmatically.
+   Removing transitions prevents the menu from animating from behind
+   the panel/backdrop into view and avoids the gray flicker. */
+.MuiPopover-root,
+.MuiPopover-paper,
+.MuiMenu-paper,
+.form-field__menu-paper:not(.form-field__menu-paper--with-transition),
+[class*="MuiPopper"] {
+  transition: none !important;
+  -webkit-transition: none !important;
+}
+
+/* Ensure menu is rendered above panels without reflowing styles on open */
+.form-field__menu-paper,
+.MuiMenu-paper,
+.MuiPopover-paper {
+  z-index: 30000 !important;
+  pointer-events: auto !important;
+}

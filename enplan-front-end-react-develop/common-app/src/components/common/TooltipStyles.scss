@@ -1,0 +1,184 @@
+.tooltip {
+    position: fixed;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: unset;
+    // Responsive sizing: never exceed viewport or fixed maximum
+    max-width: min(320px, 90vw);
+    max-height: min(240px, 80vh);
+    width: max-content;
+    padding: 0;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    font-size: 12px;
+    font-weight: 500;
+    /* Allow multiline tooltip content and wrap long text, left-align by default */
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    text-align: left;
+    pointer-events: none;
+}
+
+
+
+.tooltip-bottom-arrow {
+    position: absolute;
+    // Use CSS variable for dynamic horizontal offset (default: centered)
+    left: calc(50% + var(--arrow-offset, 0px));
+    top: 0;
+    transform: translateX(-50%) translateY(-100%);
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 9px solid #E0E0E0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 0;
+    box-shadow: none;
+    /* Add border to the arrow using a pseudo-element */
+    &::after {
+        content: '';
+        position: absolute;
+        top: 1px;
+        left: -8px;
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-bottom: 8px solid #fff;
+        z-index: 2;
+    }
+}
+
+.tooltip-top-arrow {
+    position: absolute;
+    // Use CSS variable for dynamic horizontal offset (default: centered)
+    left: calc(50% + var(--arrow-offset, 0px));
+    bottom: 0;
+    transform: translateX(-50%) translateY(100%);
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-top: 9px solid #E0E0E0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 0;
+    box-shadow: none;
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: 1px;
+        left: -8px;
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 8px solid #fff;
+        z-index: 2;
+    }
+}
+
+// Left arrow: points to the right (positioned on left edge of tooltip)
+.tooltip-left-arrow {
+    position: absolute;
+    left: 0;
+    // Use CSS variable for dynamic vertical offset (default: centered)
+    top: calc(50% + var(--arrow-offset, 0px));
+    transform: translateX(-100%) translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-left: 9px solid #E0E0E0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 0;
+    box-shadow: none;
+    &::after {
+        content: '';
+        position: absolute;
+        left: 1px;
+        top: -8px;
+        width: 0;
+        height: 0;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-left: 8px solid #fff;
+        z-index: 2;
+    }
+}
+
+// Right arrow: points to the left (positioned on right edge of tooltip)
+.tooltip-right-arrow {
+    position: absolute;
+    right: 0;
+    // Use CSS variable for dynamic vertical offset (default: centered)
+    top: calc(50% + var(--arrow-offset, 0px));
+    transform: translateX(100%) translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: 9px solid #E0E0E0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 0;
+    box-shadow: none;
+    &::after {
+        content: '';
+        position: absolute;
+        right: 1px;
+        top: -8px;
+        width: 0;
+        height: 0;
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+        border-right: 8px solid #fff;
+        z-index: 2;
+    }
+}
+
+
+.tooltip-bottom {
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.tooltip-light {
+    background: #fff;
+    color: #5f6368;
+    border: 1px solid #E0E0E0;
+}
+
+.tooltip-title {
+    color: #5f6368;
+    font-weight: 400;
+    padding: 4px 12px;
+    font-size: 12px;
+    text-align: left;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // Enable proper text wrapping for long content
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    // Make scrollable if content exceeds max-height
+    max-height: inherit;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.tooltip-desc {
+    padding: 2px 10px 4px 10px;
+    font-size: 12px;
+    color: #5f6368;
+    text-align: left;
+}

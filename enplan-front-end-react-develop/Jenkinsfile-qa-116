@@ -1,0 +1,531 @@
+pipeline {
+    agent { label 'enplan' }
+    
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        choice(name: 'MANUAL_ACTION', choices: ['Deploy', 'Restore'], description: 'Select action')
+        choice(name: 'APP_TO_RESTORE', choices: ['all', 'home-app', 'admin-app', 'common-app', 'budgeting-app', 'dataManagement-app', 'entitySetup-app', 'userManagement-app', 'settingsAndConfig-app', 'login-app', 'master-app'], description: 'Select app to restore (only applicable for Restore action)')
+        choice(name: 'RELEASE_NOTES_MODE', choices: ['AUTO', 'SKIP', 'ONLY'], description: 'AUTO = deploy + update release notes, SKIP = deploy only, ONLY = update release notes only')
+    }
+
+    environment {
+        // App names
+        HOME_APP = 'home-app'
+        ADMIN_APP = 'admin-app'
+        COMMON_APP = 'common-app'
+        BUDGETING_APP = 'budgeting-app'
+        DATAMANAGEMENT_APP = 'dataManagement-app'
+        ENTITYSETUP_APP = 'entitySetup-app'
+        USERMANAGEMENT_APP = 'userManagement-app'
+        SETTINGSANDCONFIG_APP = 'settingsAndConfig-app'
+        LOGIN_APP = 'login-app'
+        MASTER_APP = 'master-app'
+        
+        // QA server configuration (116)
+        QA_SERVER = "172.16.20.116"
+        QA_SHARE_PATH = "//${QA_SERVER}/enplan-artifacts/frontend/react/deploy"
+        QA_BACKUP_DIR = "//${QA_SERVER}/enplan-artifacts/frontend/react/backup"
+        
+        // Storage directory for QA artifacts
+        QA_ARTIFACT_STORAGE_DIR = "/home/enplanrunner/enplan_artifacts/frontend"
+        PROD_ARTIFACT_ROOT_DIR = "/home/enplanrunner/enplan_artifacts_for_prod/frontend"
+        READY_FOR_PROD_DIR = "/home/enplanrunner/enplan_artifacts_for_prod/frontend/ready_for_prod"
+        
+ RELEASE_NOTES_DIR = "/home/enplanrunner/release_notes/frontend"
+ RELEASE_NOTES_CURRENT_NUMBER_FILE = "/home/enplanrunner/release_notes/frontend/CURRENT_RELEASE_NUMBER"
+ RELEASE_NOTES_CURRENT_VIEW_FILE = "/home/enplanrunner/release_notes/frontend/CURRENT_RELEASE.md"
+ RELEASE_NOTES_WORKSPACE_DIR = "release-notes"
+
+
+    }
+
+    stages {
+        
+stage('Prepare') {
+    steps {
+        script {
+            echo "QA action triggered: ${params.MANUAL_ACTION}"
+            echo "Release notes mode: ${params.RELEASE_NOTES_MODE}"
+
+            if (params.MANUAL_ACTION == 'Restore') {
+                echo "App selected for restore: ${params.APP_TO_RESTORE}"
+            }
+
+            if (params.RELEASE_NOTES_MODE != 'ONLY') {
+                // Ensure QA artifacts storage directory exists
+                sh """
+                    mkdir -p ${QA_ARTIFACT_STORAGE_DIR}
+                    chmod 777 ${QA_ARTIFACT_STORAGE_DIR}
+                    echo "QA artifacts directory: ${QA_ARTIFACT_STORAGE_DIR}"
+                    ls -la ${QA_ARTIFACT_STORAGE_DIR}
+
+                    mkdir -p ${READY_FOR_PROD_DIR}
+                    chmod 777 ${READY_FOR_PROD_DIR}
+
+                    echo "Moving PROD artifacts to ready_for_prod because QA pipeline was triggered..."
+                    find "${PROD_ARTIFACT_ROOT_DIR}" -maxdepth 1 -type f -name '*.tar.gz' -exec mv -f {} "${READY_FOR_PROD_DIR}/" \\;
+                """
+            } else {
+                echo "ONLY mode selected - skipping artifact preparation and PROD artifact move."
+            }
+        }
+    }
+}
+
+
+        stage('Restore QA Backup') {
+            when { expression { params.MANUAL_ACTION == 'Restore' } }
+            steps {
+                script {
+                    def apps = []
+                    
+                    // Determine which apps to restore based on the parameter
+                    if (params.APP_TO_RESTORE == 'all') {
+                        apps = [
+                            "${env.HOME_APP}",
+                            "${env.ADMIN_APP}",
+                            "${env.COMMON_APP}",
+                            "${env.BUDGETING_APP}",
+                            "${env.DATAMANAGEMENT_APP}",
+                            "${env.ENTITYSETUP_APP}",
+                            "${env.USERMANAGEMENT_APP}",
+                            "${env.SETTINGSANDCONFIG_APP}",
+                            "${env.LOGIN_APP}",
+                            "${env.MASTER_APP}"
+                        ]
+                    } else {
+                        apps = [params.APP_TO_RESTORE]
+                    }
+                    
+                    echo "Will restore backup for the following app(s): ${apps.join(', ')}"
+
+                    for (app in apps) {
+                        def backupPath = "${env.QA_BACKUP_DIR}/${app}"
+                        def deployPath = "${env.QA_SHARE_PATH}/${app}"
+
+                        echo "Restoring backup for ${app} in QA from ${backupPath} to ${deployPath}..."
+
+                        withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                            sh """
+                                set -e
+                                sudo mkdir -p /mnt/backup_restore_folder
+                                sudo mkdir -p /mnt/frontend_deploy_folder
+
+                                if mountpoint -q /mnt/backup_restore_folder; then
+                                    sudo umount /mnt/backup_restore_folder
+                                fi
+
+                                if mountpoint -q /mnt/frontend_deploy_folder; then
+                                    sudo umount /mnt/frontend_deploy_folder
+                                fi
+                                
+                                # Try mounting with different SMB versions if needed
+                                echo "Mounting backup folder ${backupPath}..."
+                                    if ! timeout 30s sudo mount -t cifs '${backupPath}' /mnt/backup_restore_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777,vers=3.0; then
+                                    echo "Mount failed with SMB v3, trying with SMB v2.0..."
+                                        if ! timeout 30s sudo mount -t cifs '${backupPath}' /mnt/backup_restore_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777,vers=2.0; then
+                                        echo "Mount operation failed for backup folder. Creating directory structure..."
+                                        
+                                        # Try to create directory structure
+                                        sudo mkdir -p /mnt/frontend_parent
+                                            if sudo mount -t cifs "//${QA_SERVER}/enplan-artifacts" /mnt/frontend_parent -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                            echo "Creating backup path structure..."
+                                            sudo mkdir -p "/mnt/frontend_parent/frontend/react/backup/${app}"
+                                            sudo umount /mnt/frontend_parent
+                                            
+                                            # Try mounting again
+                                            if ! timeout 30s sudo mount -t cifs '${backupPath}' /mnt/backup_restore_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                                echo "Mount still failed. Exiting."
+                                                exit 1
+                                            fi
+                                        else
+                                            echo "Mount operation failed for parent folder"
+                                            exit 1
+                                        fi
+                                    fi
+                                fi
+                                
+                                echo "Mounting deploy folder ${deployPath}..."
+                                    if ! timeout 30s sudo mount -t cifs '${deployPath}' /mnt/frontend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                    echo "Mount operation failed for deploy folder. Creating directory structure..."
+                                    
+                                    # Try to create directory structure
+                                    sudo mkdir -p /mnt/frontend_parent
+                                        if sudo mount -t cifs "//${QA_SERVER}/enplan-artifacts" /mnt/frontend_parent -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                        echo "Creating deploy path structure..."
+                                        sudo mkdir -p "/mnt/frontend_parent/frontend/react/deploy/${app}"
+                                        sudo umount /mnt/frontend_parent
+                                        
+                                        # Try mounting again
+                                        if ! timeout 30s sudo mount -t cifs '${deployPath}' /mnt/frontend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                            echo "Mount still failed for deploy folder. Exiting."
+                                            sudo umount -f /mnt/backup_restore_folder || true
+                                            exit 1
+                                        fi
+                                    else
+                                        echo "Mount operation failed for parent folder"
+                                        sudo umount -f /mnt/backup_restore_folder || true
+                                        exit 1
+                                    fi
+                                fi
+
+                                # List all contents of backup folder for debugging
+                                echo "Contents of backup folder:"
+                                ls -la /mnt/backup_restore_folder/
+                                
+                                # Find backup folders with proper error handling
+                                backup_folders=\$(find /mnt/backup_restore_folder -maxdepth 1 -type d -name "backup_*" 2>/dev/null || echo "")
+                                
+                                if [ -z "\$backup_folders" ]; then
+                                    echo "No backup folders found for ${app} in QA"
+                                    sudo umount /mnt/backup_restore_folder
+                                    sudo umount /mnt/frontend_deploy_folder
+                                    exit 1
+                                fi
+                                
+                                # Get the latest backup folder
+                                latest_backup=\$(ls -dt \$backup_folders | head -n1)
+                                
+                                echo "Restoring files from: \$latest_backup"
+                                echo "Contents of latest backup:"
+                                ls -la "\$latest_backup" || echo "Empty or nonexistent backup directory"
+                                
+                                # Check if there are files to copy
+                                if [ -d "\$latest_backup" ] && [ "\$(ls -A \$latest_backup 2>/dev/null)" ]; then
+                                    echo "Copying files from backup..."
+                                    sudo cp -r "\$latest_backup"/* /mnt/frontend_deploy_folder/
+                                    echo "Restored \$(find \$latest_backup -type f | wc -l) files"
+                                else
+                                    echo "WARNING: No files found in backup directory to restore"
+                                fi
+                                
+                                # Verify deployed files
+                                echo "Files in deploy directory after restore:"
+                                ls -la /mnt/frontend_deploy_folder/
+                                
+                                sudo umount /mnt/backup_restore_folder
+                                sudo umount /mnt/frontend_deploy_folder
+                            """
+                        }
+
+                        echo "Backup restored for ${app} in QA environment."
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to QA') {
+            when { 
+                    expression { params.MANUAL_ACTION == 'Deploy'  && params.RELEASE_NOTES_MODE != 'ONLY'}
+            }
+            steps {
+                script {
+                    def artifacts = [:]
+                    
+                    // Find existing artifacts in QA storage
+                    def artifactsOutput = sh(script: "find ${QA_ARTIFACT_STORAGE_DIR} -name '*.tar.gz' || echo ''", returnStdout: true).trim()
+                    
+                    if (!artifactsOutput) {
+                        error "No artifacts found in QA storage directory: ${QA_ARTIFACT_STORAGE_DIR}"
+                    }
+                    
+                    // Map artifacts by app name
+                    artifactsOutput.split('\n').each { filePath ->
+                        if (filePath) {
+                            def fileName = filePath.tokenize('/')[-1]
+                            def appName = fileName.replace('.tar.gz', '')  // Extract app name from filename
+                            artifacts[appName] = filePath
+                        }
+                    }
+                    
+                    // Deploy all apps that have artifacts available
+                    def apps = artifacts.keySet() as List
+                    
+                    if (apps.isEmpty()) {
+                        error "No deployable artifacts found in ${QA_ARTIFACT_STORAGE_DIR}"
+                    }
+                    
+                    echo "Starting deployment to QA server (116) for apps: ${apps.join(', ')}"
+                    
+                    // Deploy each app
+                    for (app in apps) {
+                        def artifactPath = artifacts[app]
+                        def deployPath = "${env.QA_SHARE_PATH}/${app}"
+                        def backupPath = "${env.QA_BACKUP_DIR}/${app}"
+                        
+                        echo "Deploying ${app} to QA using artifact: ${artifactPath}"
+                        
+                        withCredentials([usernamePassword(credentialsId: 'windows-cifs-credentials', usernameVariable: 'WIN_USER', passwordVariable: 'WIN_PASS')]) {
+                            sh """
+                                sudo mkdir -p /mnt/frontend_backup_folder /mnt/frontend_deploy_folder
+
+                                # === Create backup directory if it doesn't exist ===
+                                if ! sudo mount -t cifs ${backupPath} /mnt/frontend_backup_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777 2>/dev/null; then
+                                    echo "Backup folder doesn't exist, creating it..."
+                                    
+                                    # Try mounting at the top level first to create directories
+                                    sudo mkdir -p /mnt/frontend_parent
+                                    
+                                    # Try with top level first
+                                    if sudo mount -t cifs "//${QA_SERVER}/enplan-artifacts" /mnt/frontend_parent -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                        echo "Successfully mounted top level share"
+                                        
+                                        # Create directory structure
+                                        sudo mkdir -p "/mnt/frontend_parent/frontend/react/backup/${app}"
+                                        sudo mkdir -p "/mnt/frontend_parent/frontend/react/deploy/${app}"
+                                        sudo umount /mnt/frontend_parent
+                                        
+                                        # Now try mounting the specific path
+                                        if ! sudo mount -t cifs ${backupPath} /mnt/frontend_backup_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                            echo "Warning: Created directories but still can't mount specific backup path"
+                                            # Continue execution - we'll handle deploy path separately
+                                        fi
+                                    else
+                                        echo "Unable to mount top level share, checking if root share exists"
+                                        # Try mounting the server root to see if we can access it
+                                        if sudo mount -t cifs "//${QA_SERVER}" /mnt/frontend_parent -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                            echo "Connected to server root, checking available shares"
+                                            ls -la /mnt/frontend_parent/
+                                            sudo umount /mnt/frontend_parent
+                                            
+                                            # Create directories on the server
+                                            echo "Please run these commands on the Windows server (116):"
+                                            echo "mkdir -p C:\\enplan-artifacts\\frontend\\react\\backup\\${app}"
+                                            echo "mkdir -p C:\\enplan-artifacts\\frontend\\react\\deploy\\${app}"
+                                            echo "Then share the enplan-artifacts folder"
+                                            
+                                            # Continue with deployment anyway
+                                            echo "Continuing without backup for now, will attempt to create deploy directory"
+                                        else
+                                            echo "Could not connect to the server root. Please check server connectivity and credentials."
+                                            echo "Will attempt to continue with deployment"
+                                        fi
+                                    fi
+                                fi
+
+                                # === Create backup folder even if mount failed ===
+                                TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+                                BACKUP_FOLDER="/mnt/frontend_backup_folder/backup_\$TIMESTAMP"
+                                echo "Creating backup folder: \$BACKUP_FOLDER"
+                                if mountpoint -q /mnt/frontend_backup_folder; then
+                                    sudo mkdir -p "\$BACKUP_FOLDER"
+                                else
+                                    echo "Warning: Backup folder not mounted, skipping backup creation"
+                                fi
+                                
+                                # === Create deploy directory if it doesn't exist ===
+                                if ! sudo mount -t cifs ${deployPath} /mnt/frontend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777 2>/dev/null; then
+                                    echo "Deploy folder doesn't exist, creating it..."
+                                    
+                                    # Try mounting at the top level to create directories
+                                    sudo mkdir -p /mnt/frontend_parent
+                                    
+                                    if sudo mount -t cifs "//${QA_SERVER}/enplan-artifacts" /mnt/frontend_parent -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                        # Create necessary directory structure
+                                        sudo mkdir -p "/mnt/frontend_parent/frontend/react/deploy/${app}"
+                                        sudo umount /mnt/frontend_parent
+                                        
+                                        if ! sudo mount -t cifs ${deployPath} /mnt/frontend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,file_mode=0777,dir_mode=0777; then
+                                            # Try with a simplified approach by mounting with SMB version specified
+                                            echo "Retrying with SMB version specified..."
+                                            if ! sudo mount -t cifs ${deployPath} /mnt/frontend_deploy_folder -o username=\$WIN_USER,password=\$WIN_PASS,vers=3.0,file_mode=0777,dir_mode=0777; then
+                                                # Create a local temporary directory to use instead
+                                                echo "CRITICAL: Cannot mount deploy directory. Creating local directory to continue."
+                                                sudo rm -rf /mnt/frontend_deploy_folder
+                                                sudo mkdir -p /mnt/frontend_deploy_folder
+                                                echo "WARNING: Changes will not be stored on the server!"
+                                                # Continue without failing
+                                            fi
+                                        fi
+                                    else
+                                        # Create a local temporary directory
+                                        echo "Cannot mount or create deploy directory. Creating local directory."
+                                        sudo rm -rf /mnt/frontend_deploy_folder
+                                        sudo mkdir -p /mnt/frontend_deploy_folder
+                                        echo "WARNING: Changes will not be stored on the server!"
+                                    fi
+                                fi
+
+                                # Backup existing files, but only if the directory isn't empty
+                                  if [ "\$(ls -A /mnt/frontend_deploy_folder)" ]; then
+                                      find /mnt/frontend_deploy_folder -maxdepth 1 -mindepth 1 -not -name 'backup_*' -exec sudo cp -r {} "\$BACKUP_FOLDER/" ';'
+                                      echo "Existing files backed up to \$BACKUP_FOLDER"
+                                else
+                                    echo "No files found in /mnt/frontend_deploy_folder to backup for ${app}."
+                                fi
+
+                                # Keep only last 5 backups
+                                sudo ls -dt /mnt/frontend_backup_folder/backup_* | tail -n +6 | xargs -r -I {} sudo rm -rf {}
+                                
+                                # Create a temp directory for extracting
+                                mkdir -p /tmp/extract_${app}
+                                rm -rf /tmp/extract_${app}/*
+                                tar -xzf ${artifactPath} -C /tmp/extract_${app}
+
+                                # Remove existing files from deploy directory
+                                sudo rm -rf /mnt/frontend_deploy_folder/* || {
+                                    echo "Failed to clean deploy directory"
+                                    sudo umount /mnt/frontend_backup_folder
+                                    sudo umount /mnt/frontend_deploy_folder
+                                    exit 1
+                                }
+
+                                # Copy new files to deploy directory
+                                sudo cp -r /tmp/extract_${app}/* /mnt/frontend_deploy_folder/ || {
+                                    echo "Failed to copy files to deploy directory"
+                                    sudo umount /mnt/frontend_backup_folder
+                                    sudo umount /mnt/frontend_deploy_folder
+                                    exit 1
+                                }
+
+                                # Cleanup temp directory
+                                rm -rf /tmp/extract_${app}
+
+                                # Verify deployment
+                                echo "Files in QA deploy directory:"
+                                sudo ls -la /mnt/frontend_deploy_folder/
+                                
+                                # Cleanup
+                                sudo umount /mnt/frontend_backup_folder
+                                sudo umount /mnt/frontend_deploy_folder
+                            """
+                        }
+
+                        echo "Successfully deployed ${app} to QA"
+                        
+                        // Delete the artifact from QA storage after successful deployment
+                        sh "rm -f ${artifactPath}"
+                        echo "Deleted artifact from QA storage after successful deployment: ${artifactPath}"
+                    }
+                    
+                    echo "All available apps have been deployed to QA successfully"
+                    
+                    // Show remaining artifacts (if any)
+                    sh """
+                        remaining_artifacts=\$(find ${QA_ARTIFACT_STORAGE_DIR} -name '*.tar.gz' | wc -l)
+                        if [ \$remaining_artifacts -gt 0 ]; then
+                            echo "\$remaining_artifacts artifacts remain in QA storage for future deployments:"
+                            find ${QA_ARTIFACT_STORAGE_DIR} -name '*.tar.gz' -exec ls -la {} \\;
+                        else
+                            echo "No artifacts remain in QA storage."
+                        fi
+                    """
+                }
+            }
+        }
+    }
+    
+    
+post {
+  success {
+    script {
+      echo "QA pipeline completed successfully!"
+      echo "Release notes mode selected: ${params.RELEASE_NOTES_MODE}"
+
+      def shouldRunReleaseNotes =
+        (params.MANUAL_ACTION == 'Deploy' && params.RELEASE_NOTES_MODE == 'AUTO') ||
+        (params.RELEASE_NOTES_MODE == 'ONLY')
+
+      if (shouldRunReleaseNotes) {
+        lock(resource: 'frontend-release-notes') {
+          sh """
+            set -e
+
+            mkdir -p "${RELEASE_NOTES_DIR}"
+            mkdir -p "${RELEASE_NOTES_WORKSPACE_DIR}"
+
+            if [ ! -f "${RELEASE_NOTES_CURRENT_NUMBER_FILE}" ]; then
+              echo "1" > "${RELEASE_NOTES_CURRENT_NUMBER_FILE}"
+            fi
+
+            RELEASE_NO=\$(cat "${RELEASE_NOTES_CURRENT_NUMBER_FILE}" | tr -d '[:space:]')
+            RELEASE_FILE="${RELEASE_NOTES_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").md"
+
+            # If the current numbered release file doesn't exist yet, create it defensively
+            if [ ! -f "\$RELEASE_FILE" ]; then
+              cat > "\$RELEASE_FILE" <<EOF
+# Release \$(printf '%03d' "\$RELEASE_NO")
+Status: Open
+
+## Merge Requests
+EOF
+            fi
+
+            RELEASE_TS="\$(date '+%Y-%m-%d %H:%M:%S %Z')"
+
+            # Mark current release as released to QA and stamp release date/time
+            if grep -q '^Status:' "\$RELEASE_FILE"; then
+              sed -i 's/^Status:.*/Status: Released to QA/' "\$RELEASE_FILE"
+            else
+              printf 'Status: Released to QA\\n' >> "\$RELEASE_FILE"
+            fi
+
+            if grep -q '^Released to QA:' "\$RELEASE_FILE"; then
+              sed -i "s/^Released to QA:.*/Released to QA: \$RELEASE_TS/" "\$RELEASE_FILE"
+            else
+              printf '\\nReleased to QA: %s\\n' "\$RELEASE_TS" >> "\$RELEASE_FILE"
+            fi
+
+            # Create next release for Dev and make it the new CURRENT_RELEASE
+            NEXT_RELEASE_NO=\$((RELEASE_NO + 1))
+            NEXT_RELEASE_FILE="${RELEASE_NOTES_DIR}/Release-\$(printf '%03d' "\$NEXT_RELEASE_NO").md"
+
+            if [ ! -f "\$NEXT_RELEASE_FILE" ]; then
+              cat > "\$NEXT_RELEASE_FILE" <<EOF
+# Release \$(printf '%03d' "\$NEXT_RELEASE_NO")
+Status: Open
+
+## Merge Requests
+EOF
+            fi
+
+            echo "\$NEXT_RELEASE_NO" > "${RELEASE_NOTES_CURRENT_NUMBER_FILE}"
+            cp "\$NEXT_RELEASE_FILE" "${RELEASE_NOTES_CURRENT_VIEW_FILE}"
+
+            # Publish QA released file + new Dev CURRENT file to Jenkins artifacts
+            cp "\$RELEASE_FILE" "${RELEASE_NOTES_WORKSPACE_DIR}/Release-\$(printf '%03d' "\$RELEASE_NO").md"
+            cp "${RELEASE_NOTES_CURRENT_VIEW_FILE}" "${RELEASE_NOTES_WORKSPACE_DIR}/CURRENT_RELEASE.md"
+          """
+        }
+
+        archiveArtifacts artifacts: 'release-notes/*.md', fingerprint: true, allowEmptyArchive: true
+      } else {
+        echo "Skipping release notes update."
+      }
+
+      if (params.RELEASE_NOTES_MODE != 'ONLY') {
+        sh """
+          mkdir -p ${READY_FOR_PROD_DIR}
+          chmod 777 ${READY_FOR_PROD_DIR}
+          echo "Moving any remaining PROD artifacts to ready_for_prod after successful QA pipeline..."
+          find "${PROD_ARTIFACT_ROOT_DIR}" -maxdepth 1 -type f -name '*.tar.gz' -exec mv -f {} "${READY_FOR_PROD_DIR}/" \\;
+        """
+      } else {
+        echo "ONLY mode selected - skipping PROD artifact move step."
+      }
+    }
+  }
+
+  failure {
+    echo "QA deployment failed. Please check the logs for more information."
+  }
+
+  always {
+    sh '''
+      mountpoint -q /mnt/backup_restore_folder && sudo umount -f /mnt/backup_restore_folder || true
+      mountpoint -q /mnt/frontend_deploy_folder && sudo umount -f /mnt/frontend_deploy_folder || true
+      mountpoint -q /mnt/frontend_backup_folder && sudo umount -f /mnt/frontend_backup_folder || true
+      mountpoint -q /mnt/frontend_parent && sudo umount -f /mnt/frontend_parent || true
+
+      echo "Remaining CIFS mounts:"
+      mount | grep cifs || echo "No CIFS mounts found"
+    '''
+    cleanWs()
+  }
+}
+
+}

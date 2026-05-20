@@ -1,0 +1,134 @@
+// Variables
+$primary-color: #1976d2;
+$text-secondary: #5F6368;
+
+.custom-slider {
+  &__container {
+    position: relative;
+    // Width is set dynamically via inline styles
+  }
+
+  &__slider {
+    // Width and height are set dynamically via inline styles
+    border-radius: 4px !important;
+
+    .MuiSlider-track {
+      border: none !important;
+      border-radius: 4px !important;
+    }
+
+    .MuiSlider-rail {
+      border: none !important;
+      border-radius: 4px !important;
+    }
+
+    .MuiSlider-thumb {
+      border-radius: 50% !important;
+      transition: none !important;
+      box-shadow: none !important;
+
+      &:hover {
+        box-shadow: none !important;
+      }
+
+      &:focus {
+        box-shadow: none !important;
+      }
+
+      &:active {
+        box-shadow: none !important;
+      }
+    }
+
+    .MuiSlider-valueLabel {
+      border-radius: 4px !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+    }
+  }
+
+  &__cv-text {
+    font-size: 10px !important;
+    text-align: center !important;
+    margin: 0 !important;
+    position: absolute !important;
+    transform: translateX(-50%) !important;
+    top: 24px !important;
+    font-weight: 500 !important;
+  }
+
+  &__divider {
+    position: absolute;
+    /* center horizontally and vertically relative to the container */
+    transform: translate(-50%, -50%);
+    top: 50%;
+    width: 2px;
+    /* height will be controlled inline from component to match the track height */
+    background-color: #5F6368;
+    z-index: 2;
+    transition: background-color 0.2s ease-in-out;
+
+    &--active {
+      background-color: white;
+    }
+  }
+
+  &__thumb-label {
+    position: absolute !important;
+    font-size: 10px !important;
+    text-align: center !important;
+    margin: 0 !important;
+    /* Move labels slightly below the track */
+    top: 32px !important;
+    font-weight: 500 !important;
+  }
+
+  // Variants for different use cases
+  &--compact {
+    .custom-slider__cv-text,
+    .custom-slider__thumb-label {
+      font-size: 8px !important;
+      top: 22px !important;
+    }
+    
+    .custom-slider__divider {
+      top: 12px;
+      height: 6px;
+    }
+  }
+
+  &--large {
+    .custom-slider__cv-text,
+    .custom-slider__thumb-label {
+      font-size: 12px !important;
+      top: 32px !important;
+    }
+    
+    .custom-slider__divider {
+      top: 16px;
+      height: 12px;
+    }
+  }
+
+  &--vertical {
+    .custom-slider__container {
+      height: 300px;
+      width: auto;
+    }
+
+    .custom-slider__cv-text,
+    .custom-slider__thumb-label {
+      transform: translateY(-50%) !important;
+      left: 25px !important;
+      top: auto !important;
+    }
+
+    .custom-slider__divider {
+      transform: translateY(-50%) !important;
+      left: 11px !important;
+      top: auto !important;
+      width: 9px !important;
+      height: 1px !important;
+    }
+  }
+}
